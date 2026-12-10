@@ -9,7 +9,7 @@ function actNew(id){
   if(mode==='blocks')blocksStyle=k?'square':'rounded';else if(mode==='snake')snakeWrap=!!k;else if(mode==='tetris')tetrisMode=k?'classic':'rescue';else bubbleMode=k?'endless':'levels';
   savePrefs();return true;}
  if(id==='bLamp'){bUseHint();return true;}if(id==='bSwap'){bUseSwap();return true;}if(id==='bShape'){bUseShapeJoker();return true;}if(id==='bjcancel'){bJokerPicker=false;return true;}if(/^bj\d+$/.test(id)){bChooseShape(Number(id.slice(2)));return true;}
- if(id==='mousehub'){mouseTab='home';mouseMsg='Explora a tu ritmo: minijuegos, granja y defensa.';state='mousehub';mouseTutorial('hub','Bienvenida a la granja','Aquí puedes reunir recursos, fabricar ratoncitos y prepararte para defender el jardín.');return true;}if(id.startsWith('mtab-')||id==='mback'||id==='mcollect'||id==='mupgrade'||id==='mdefend'||id==='mclear'||id==='msow'||id==='mresources'||id==='mstart'||id==='mlevel-next'||id==='mlevel-prev'||id==='mhelp'||id==='mtut-close'||id.startsWith('mcraft-')||id.startsWith('mlist-')||id.startsWith('mbtype-')||id.startsWith('mbcell-')||id==='mblaunch'||id==='mbretreat'){mouseHubAction(id);return true;}
+ if(id==='mousehub'){refEnter();state='mousehub';return true;}if(id.startsWith('rf:')){refAction(id);return true;}
  if(id==='sctl'){snakeCtl=snakeCtl==='swipe'?'':'swipe';savePrefs();return true;}
  if(id==='sU'||id==='sD'||id==='sL'||id==='sR'){sPress(id);return true;}
  if(id==='df'||id==='dn'||id==='dd'||id==='de'){diff={df:'facil',dn:'normal',dd:'dificil',de:'experto'}[id];saveSel();return true;}
@@ -25,22 +25,33 @@ function actNew(id){
  if(['tL','tR','tD','tRot','tHard'].includes(id)){tPress(id);return true;}
  return false;}
 function card(x,y,w,h,sel,id){ctx.save();ctx.fillStyle=sel?'#3a1860':'#1c0d30';rr(x,y,w,h,16);ctx.fill();ctx.strokeStyle=sel?'#06d6a0':'#9b5de5';ctx.lineWidth=sel?4:2;if(sel){ctx.shadowColor='#06d6a0';ctx.shadowBlur=16;}ctx.stroke();ctx.restore();hits.push({x,y,w,h,id});}
-function drawSelect(){drawSky();moonButton(438,28,18);drawFog(.15);drawFireflies();const D=DIFF[diff];
- txt('Elige tu aventura',240,40,'900 22px "Cinzel Decorative",Georgia,serif','#ffd166');
- const cards=[['mb','bubble','🫧','Burbujas','Niveles y poderes'],['mt','tetris','🧱','Tetris','Filas y rescate'],['mbl','blocks','🔷','Bloques','Encaja y combos'],['ms','snake','🐍','Snake','El hilo'],['mk','kong','🌲','Aventura','Plataformas 2D'],['mr','runner','🏃','Corredor 2D','Estilo dinosaurio'],['mr3','runner3d','🏁','Corredor 3D','Estilo Pepsiman'],['mf','fruit','🍓','Frutillas','Fusiona frutas']];
- const rewardMap={bubble:['🌱','Semillas'],tetris:['🧵','Tela'],blocks:['🧵','Tela'],snake:['🪵','Madera'],kong:['⚙️','Componentes'],runner:['🧀','Comida'],runner3d:['✨','Esencia'],fruit:['🧀','Comida']};
- cards.forEach(([id,m,ico,nm,tg],i)=>{const row=Math.floor(i/4),col=i%4,x=5+col*118,y=52+row*91;card(x,y,112,86,mode===m,id);txt(ico,x+56,y+25,'26px sans-serif','#fff');txt(nm,x+56,y+45,'800 12px Quicksand,sans-serif','#fff');txt(tg,x+56,y+59,'500 9px Quicksand,sans-serif','#cdb6ea');const rw=rewardMap[m];ctx.fillStyle='rgba(6,214,160,.13)';rr(x+9,y+65,94,17,8);ctx.fill();txt(rw[0]+' '+rw[1],x+56,y+77,'800 10px Quicksand,sans-serif','#8fe9c9');});
- txt('Dificultad',240,244,'700 15px Quicksand,sans-serif','#8fe9c9');
- [['df','Fácil','facil'],['dn','Medio','normal'],['dd','Difícil','dificil'],['de','Experto','experto']].forEach(([id,l,k],i)=>{const x=18+i*116,y=254,sel=diff===k;ctx.fillStyle=sel?'#06705a':'#2a1346';rr(x,y,106,38,19);ctx.fill();ctx.strokeStyle=sel?'#06d6a0':'#9b5de5';ctx.lineWidth=sel?3:2;ctx.stroke();txt(l,x+53,y+25,'700 13px Quicksand,sans-serif','#fff');hits.push({x,y,w:106,h:38,id});});
+function drawSelect(){drawSky();moonButton(446,24,14);drawFog(.15);drawFireflies();const D=DIFF[diff];
+ txt('Elige tu aventura',226,30,'900 21px "Cinzel Decorative",Georgia,serif','#ffd166');
+ // totales de recursos (toca uno para saber qué hace)
+ rPanelSel(4,40,472,36);REF_RES.forEach((r,i)=>{const x=40+i*66.7;txt(REF_RES_DEF[r].ico,x-12,y1(64),'16px sans-serif','#fff');txt(String(ref.res[r]||0),x+13,y1(63),'900 13px Quicksand,sans-serif','#fff');});
+ txt('Tus materiales: se usan en el 🐭 Refugio para crear y mejorar ratones',240,90,'600 9.5px Quicksand,sans-serif','#b79cd6');
+ const cards=[['mbl','blocks','🔷','Bloques','Encaja y combos'],['mf','fruit','🍓','Frutillas','Fusiona frutas'],['ms','snake','🐍','Snake','El hilo'],['mt','tetris','🧱','Tetris','Filas y rescate'],['mb','bubble','🫧','Burbujas','Niveles y poderes'],['mk','kong','🌲','Aventura','Plataformas 2D'],['mr','runner','🏃','Corredor 2D','Estilo dinosaurio'],['mr3','runner3d','🏁','Corredor 3D','Estilo Pepsiman']];
+ cards.forEach(([id,m,ico,nm,tg],i)=>{const row=Math.floor(i/4),col=i%4,x=5+col*118,y=98+row*104;card(x,y,112,98,mode===m,id);txt(ico,x+56,y+27,'26px sans-serif','#fff');txt(nm,x+56,y+46,'800 12px Quicksand,sans-serif','#fff');txt(tg,x+56,y+59,'500 9px Quicksand,sans-serif','#cdb6ea');const r=REF_MG[m],d=REF_RES_DEF[r];ctx.fillStyle='rgba(6,214,160,.2)';rr(x+7,y+66,98,26,9);ctx.fill();txt('Da:',x+20,y+82,'700 9px Quicksand,sans-serif','#8fe9c9');txt(d.ico,x+38,y+84,'14px sans-serif','#fff');txt(d.n,x+78,y+83,'800 '+(d.n.length>8?8.5:10)+'px Quicksand,sans-serif','#fff');});
+ txt('Dificultad',240,316,'700 14px Quicksand,sans-serif','#8fe9c9');
+ [['df','Fácil','facil'],['dn','Medio','normal'],['dd','Difícil','dificil'],['de','Experto','experto']].forEach(([id,l,k],i)=>{const x=18+i*116,y=324,sel=diff===k;ctx.fillStyle=sel?'#06705a':'#2a1346';rr(x,y,106,36,18);ctx.fill();ctx.strokeStyle=sel?'#06d6a0':'#9b5de5';ctx.lineWidth=sel?3:2;ctx.stroke();txt(l,x+53,y+24,'700 13px Quicksand,sans-serif','#fff');hits.push({x,y,w:106,h:36,id});});
  const d=mode==='bubble'?D.ammo+' botones · '+D.colors+' colores'+(bubbleMode==='endless'?' · sin fin':''):mode==='tetris'?'Caída '+(D.t>=1100?'muy lenta':D.t>=800?'lenta':D.t>=500?'media':'rápida')+(tetrisMode==='rescue'?' · '+D.garb+' filas-trampa':' · por puntos'):mode==='snake'?['Paso lento','Paso medio','Paso rápido','Paso muy rápido'][dIdx()]+' · '+(snakeWrap?'sin paredes':'con paredes'):mode==='kong'?KDIFF[dIdx()].hearts+' corazones · enemigos '+['pocos y lentos','normales','muchos y rápidos','numerosos y ágiles'][dIdx()]+' · jefes '+['fáciles','normales','duros','muy exigentes'][dIdx()]+(dIdx()===3?' · sin Wybie':''):mode==='runner3d'?['5','4','3','2'][dIdx()]+' corazones · velocidad '+['tranquila','media','alta','muy alta'][dIdx()]+' · 3 carriles, sin fin':mode==='runner'?['4','3','2','1'][dIdx()]+' corazones'+' · velocidad '+['tranquila','media','alta','muy alta'][dIdx()]+' · sin fin':mode==='fruit'?'Frasco '+['ancho','normal','angosto','más angosto'][dIdx()]+' · frutas hasta nivel '+(F_SPAWN[dIdx()]+1)+' al soltar · '+['mucho','bastante','poco','reducido'][dIdx()]+' margen sobre la línea':'Tablero 8×8 · '+(blocksStyle==='square'?'botones cuadrados':'botones redondos')+' · con comodines';
- txt(d,240,306,'500 12px Quicksand,sans-serif','#cdb6ea');
+ txt(d,240,382,'500 11.5px Quicksand,sans-serif','#cdb6ea');
  const subs=mode==='blocks'?[['Redondo',blocksStyle==='rounded'],['Cuadrado',blocksStyle==='square']]
   :mode==='snake'?[['Con paredes',!snakeWrap],['Sin paredes',snakeWrap]]
   :mode==='tetris'?[['Rescate',tetrisMode==='rescue'],['Clásico',tetrisMode==='classic']]
   :mode==='kong'||mode==='runner'||mode==='runner3d'||mode==='fruit'?[]
   :[['Niveles',bubbleMode==='levels'],['Sin fin',bubbleMode==='endless']];
- subs.forEach(([l,sel],i)=>{const x=40+i*210,y=324;ctx.fillStyle=sel?'#06705a':'#2a1346';rr(x,y,190,38,19);ctx.fill();ctx.strokeStyle=sel?'#06d6a0':'#9b5de5';ctx.lineWidth=2;ctx.stroke();txt(l,x+95,y+25,'700 14px Quicksand,sans-serif','#fff');hits.push({x,y,w:190,h:38,id:'sub'+i});});
- ctx.fillStyle='rgba(16,7,30,.92)';rr(16,370,448,62,12);ctx.fill();ctx.strokeStyle='#563878';ctx.lineWidth=1;rr(16,370,448,62,12);ctx.stroke();txt('RECOMPENSAS · RECURSO PRINCIPAL',240,384,'800 10px Quicksand,sans-serif','#ffd166');txt('🫧 Burbujas → 🌱 Semillas   ·   🧱 Tetris / 🔷 Bloques → 🧵 Tela   ·   🐍 Snake → 🪵 Madera',240,400,'700 9.3px Quicksand,sans-serif','#fff');txt('🌲 Aventura → ⚙️ Componentes   ·   🏃 Corredor 2D / 🍓 Frutillas → 🧀 Comida',240,414,'700 9.3px Quicksand,sans-serif','#cdb6ea');txt('🏁 Corredor 3D → ✨ Esencia   ·   Bonus ⚙️ / ✨ por dificultad y puntuación alta',240,427,'700 9.3px Quicksand,sans-serif','#cdb6ea');menuBtn('¡Entrar al Otro Mundo!',446,'go','#06d6a0');menuBtn('Volver',496,'back');}
+ subs.forEach(([l,sel],i)=>{const x=40+i*210,y=392;ctx.fillStyle=sel?'#06705a':'#2a1346';rr(x,y,190,34,17);ctx.fill();ctx.strokeStyle=sel?'#06d6a0':'#9b5de5';ctx.lineWidth=2;ctx.stroke();txt(l,x+95,y+22,'700 14px Quicksand,sans-serif','#fff');hits.push({x,y,w:190,h:34,id:'sub'+i});});
+ // panel del juego elegido: qué recurso da y a quién mejora
+ const rs=REF_MG[mode],rd=REF_RES_DEF[rs],fed=refMiceFedBy(rs).map(m=>m.n).join(', ');
+ ctx.fillStyle='rgba(16,7,30,.94)';rr(12,436,456,112,14);ctx.fill();ctx.strokeStyle='#06d6a0';ctx.lineWidth=1.8;rr(12,436,456,112,14);ctx.stroke();
+ txt(GAMES[mode].ico+' '+GAMES[mode].n+' te da  '+rd.ico+' '+rd.n,240,460,'900 15px Quicksand,sans-serif','#ffd166');
+ rWrap('Sirve para: '+rd.use,240,480,430,14,'600 11px Quicksand,sans-serif','#fff','center',2);
+ rWrap('Mejora a: '+fed,240,516,430,13,'700 10.5px Quicksand,sans-serif','#8fe9c9','center',2);
+ txt('Más puntos = más recurso (y bonus de ⚙️ / ✨ con puntuaciones altas)',240,540,'600 9.5px Quicksand,sans-serif','#b79cd6');
+ menuBtn('¡Entrar al Otro Mundo!',566,'go','#06d6a0');menuBtn('Volver',620,'back');}
+function rPanelSel(x,y,w,h){ctx.fillStyle='rgba(12,5,22,.9)';rr(x,y,w,h,12);ctx.fill();ctx.strokeStyle='#4a3270';ctx.lineWidth=1.5;ctx.stroke();}
+function y1(v){return v;}
 function drawBtnS(x,y,ci,mouse,rad,alpha){ctx.save();ctx.translate(x,y);ctx.scale(rad/R,rad/R);drawButton(0,0,ci,mouse,alpha);ctx.restore();}
 
 

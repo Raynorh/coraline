@@ -34,7 +34,7 @@ const srv=http.createServer((q,r)=>{let p=path.join(dir,q.url.split('?')[0]);if(
  // Colocación exacta + simulación con eventos de puntero reales (táctil)
  await E(()=>{bpieces=[{cells:[[0,0],[0,1],[0,2]],color:2},{cells:[[0,0]],color:1},{cells:[[0,0],[1,0]],color:3}];bselected=-1;bgrid=Array.from({length:BC},()=>Array(BC).fill(-1));});
  const fire=(type,x,y,pt)=>pg.evaluate(([type,x,y,pt])=>{const r=cv.getBoundingClientRect();cv.dispatchEvent(new PointerEvent(type,{clientX:r.left+x*r.width/W,clientY:r.top+y*r.height/H,pointerId:7,pointerType:pt,bubbles:true}));},[type,x,y,pt]);
- await fire('pointerdown',15+71,535+50,'touch');   // toca la bandeja 1
+ await fire('pointerdown',15+71,606,'touch');   // toca la bandeja 1
  ok('Tocar la bandeja inicia el arrastre',await E(()=>bdragging&&bselected===0));
  const tx=162,ty=395; // con la ganancia táctil la pieza llega al tablero sin llevar el dedo hasta allí
  await fire('pointermove',tx,ty,'touch');
@@ -45,11 +45,11 @@ const srv=http.createServer((q,r)=>{let p=path.join(dir,q.url.split('?')[0]);if(
  ok('Soltar con el dedo (táctil) coloca exactamente donde se vio la guía (ganancia táctil)',pv.valid&&placed.every(v=>v===2));
  // Soltar en sitio ocupado: no coloca (se repone la mano porque la pieza anterior se consumió)
  await E(()=>{bpieces=[{cells:[[0,0],[0,1],[0,2]],color:2},{cells:[[0,0]],color:1},{cells:[[0,0],[1,0]],color:3}];bselected=-1;bdragging=false;});
- await fire('pointerdown',15+71,535+50,'touch');
+ await fire('pointerdown',15+71,606,'touch');
  await fire('pointermove',tx,ty,'touch');await fire('pointerup',tx,ty,'touch');
  ok('Soltar sobre casillas ocupadas NO coloca ni consume la pieza',await E(()=>bpieces[0]!==null&&bpieces[0].color!==undefined&&bgrid.flat().filter(v=>v>=0).length===3));
  // Soltar fuera del tablero: cancela
- await fire('pointerdown',15+71,535+50,'touch');await fire('pointermove',240,600,'touch');await fire('pointerup',240,600,'touch');
+ await fire('pointerdown',15+71,606,'touch');await fire('pointermove',240,600,'touch');await fire('pointerup',240,600,'touch');
  ok('Soltar fuera del tablero cancela sin perder la pieza',await E(()=>bpieces[0]!==null&&!bdragging));
  // Combos encadenados
  await E(()=>{bgrid=Array.from({length:BC},()=>Array(BC).fill(-1));for(let c=0;c<BC-1;c++){bgrid[7][c]=0;bgrid[6][c]=0;bgrid[5][c]=0;}bpieces=[{cells:[[0,0]],color:1},{cells:[[0,0]],color:1},{cells:[[0,0]],color:1}];bscore=5000;bcombo=0;bNoClear=0;bselected=0;});
@@ -143,8 +143,6 @@ const srv=http.createServer((q,r)=>{let p=path.join(dir,q.url.split('?')[0]);if(
  ok('Al perder aparece la Otra Madre con el mensaje (estado lose + banner)',await E(()=>state==='lose'&&banner.who==='Otra Madre'&&/ahora eres mía/.test(banner.txt)));
  await pg.screenshot({path:'/tmp/claude-0/mother-lose.png'});
  // ---------- v1.5 ecosistema local ----------
- const ecoTest=await E(()=>{mouseEco.resources={semillas:100,madera:100,tela:100,comida:100,componentes:100,esencia:100};mouseEco.inventory={guardian:0,archer:0,freezer:1,alchemist:0,explosive:0,healer:0};mouseCraft('guardian');const crafted=mouseEco.inventory.guardian===1;mouseCraft('archer');const second=mouseEco.inventory.archer===1;mouseSelected=['guardian','archer'];mouseDefense();const used=mouseEco.inventory.guardian<1||mouseEco.inventory.archer<1;mouseMarketPost('freezer');return{crafted,second,used,posted:mouseEco.market.length};});
- ok('Economía local: crafting, defensa con pérdidas y publicación local',ecoTest.crafted&&ecoTest.second&&ecoTest.used&&ecoTest.posted>0);
 
  // ---------- v1.3: dificultad notable en todos los modos ----------
 ok('Dificultad notable en todos los modos (Burbujas, Tetris, Snake, Bloques, Corredores)',await E(()=>{const inc=a=>a.every((v,i)=>i===0||v>a[i-1]),dec=a=>a.every((v,i)=>i===0||v<a[i-1]);

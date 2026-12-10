@@ -1,3 +1,25 @@
+# Coraline v2.0.0 — Refugio rehecho (Granja, Taller, Defensa estilo PvZ, Árbol del Mundo)
+
+## Bloques
+- Combo por líneas simultáneas: limpiar 5 líneas da multiplicador x5 (antes x2). Etiquetas DOBLE/TRIPLE/…
+- Todas las piezas existen en sus 4 orientaciones (45 formas generadas por rotación).
+- Repartidor inteligente (búsqueda en haz): evita manos que obliguen a dejar huecos.
+- Comodines 💡🔄🧩 como píldoras sobre la bandeja; ya no tapan Pausa ni silencio (arriba a la derecha).
+- Bloques es ahora el modo inicial.
+
+## Menú
+- Orden: Bloques, Frutillas, Snake, Tetris, Burbujas, Aventura, Corredor 2D, Corredor 3D.
+- Barra de recursos totales y cada juego muestra qué recurso da y para qué sirve.
+- Al terminar una partida: "🎁 Para tu Refugio: +…".
+
+## Refugio (reemplaza el ecosistema anterior)
+- 7 recursos: agua, semillas, madera, tela, comida, componentes, esencia.
+- Granja con mapa (ayuntamiento, pozo, hasta 9 parcelas), 4 cultivos, crecimiento por tiempo (también offline), sembrar requiere agua, animaciones al cosechar/sembrar/mejorar.
+- Taller: 9 tipos de ratón × 3 variantes (Normal / Élite / Real), botones deshabilitados si faltan recursos, contador de ratones, entrenamiento Nv1–5 y fusión 3→1.
+- Defensa estilo Plants vs Zombies: tablero 9×6, queso como economía, ratoneras de emergencia, oleadas visibles, apuestas, 30 niveles.
+- Árbol del Mundo: aporte compartido (Supabase opcional, ver docs/supabase_arbol_v2.0.sql), niveles, bendición y cofres.
+- Mercado bloqueado ("Próximamente").
+
 # Coraline v1.9.1 — Reinicio total
 
 ## Reinicio para todos los jugadores

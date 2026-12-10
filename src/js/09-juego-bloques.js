@@ -1,17 +1,32 @@
 /* ================= MODO BLOQUES (inspirado en Block Blast) ================= */
-const BC=8,BS=43,BX=68,BY=105;
-const BSHAPES=[
- [[0,0]], [[0,0],[1,0]], [[0,0],[1,0],[2,0]], [[0,0],[0,1],[0,2]],
- [[0,0],[1,0],[0,1],[1,1]], [[0,0],[1,0],[2,0],[3,0]], [[0,0],[0,1],[0,2],[0,3]],
- [[0,0],[1,0],[2,0],[1,1]], [[0,0],[1,0],[2,0],[1,-1]],
- [[0,0],[0,1],[1,1]], [[0,0],[1,0],[1,1]], [[0,0],[1,0],[2,0],[2,1]], [[0,0],[0,1],[0,2],[1,2]],
- [[0,0],[1,0],[2,0],[0,1]], [[0,0],[1,0],[2,0],[2,-1]],
- [[0,0],[1,0],[0,1],[1,1],[0,2]], [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],
- [[0,0],[1,0],[2,0],[0,1],[0,2]], [[0,0],[0,1],[1,1],[2,1]],
- [[0,0],[1,0],[2,0],[0,1],[2,1]], [[0,0],[0,1],[0,2],[1,0],[1,1]],
- [[0,0],[1,0],[2,0],[3,0],[4,0]], [[0,0],[0,1],[0,2],[0,3],[0,4]],
- [[0,0],[1,0],[2,0],[0,1],[1,1]], [[0,0],[1,0],[1,1],[2,1]]
+const BC=8,BS=43,BX=68,BY=105,B_TRAY_Y=544,B_TRAY_H=124,B_PILL_Y=480;
+// Cada pieza existe en TODAS sus orientaciones (arriba, derecha, abajo, izquierda). Se generan girando 90° y
+// descartando duplicados: una línea tiene 2 (horizontal/vertical), la T y la L tienen 4, el cuadrado 1.
+function bRotate(cells){return cells.map(([x,y])=>[-y,x]);}
+function bNorm(cells){const mx=Math.min(...cells.map(c=>c[0])),my=Math.min(...cells.map(c=>c[1]));return cells.map(([x,y])=>[x-mx,y-my]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);}
+function bOrientations(base){const out=[],seen=new Set();let c=base;for(let i=0;i<4;i++){const n=bNorm(c),k=JSON.stringify(n);if(!seen.has(k)){seen.add(k);out.push(n);}c=bRotate(c);}return out;}
+// [nombre, celdas base, peso por dificultad (fácil→experto), peso con presión alta]. El peso de la familia se reparte entre sus orientaciones.
+const B_FAMILIES=[
+ ['punto',[[0,0]],[7,5,3,2],1],
+ ['domino',[[0,0],[1,0]],[6,5,3,3],1.5],
+ ['linea3',[[0,0],[1,0],[2,0]],[9,8,6,6],2],
+ ['esquina',[[0,0],[0,1],[1,1]],[6,6,6,5],2.5],
+ ['cuadrado',[[0,0],[1,0],[0,1],[1,1]],[4,3,3,2],2.5],
+ ['linea4',[[0,0],[1,0],[2,0],[3,0]],[4,4,4,4],3],
+ ['T',[[0,0],[1,0],[2,0],[1,1]],[8,6,6,6],3],
+ ['L',[[0,0],[0,1],[0,2],[1,2]],[5,5,5,4],3],
+ ['J',[[1,0],[1,1],[1,2],[0,2]],[5,5,5,4],3],
+ ['S',[[1,0],[2,0],[0,1],[1,1]],[2,2,3,3],3],
+ ['Z',[[0,0],[1,0],[1,1],[2,1]],[2,2,3,3],3],
+ ['rect',[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],[2,2,2,2],4],
+ ['P',[[0,0],[1,0],[0,1],[1,1],[0,2]],[3,2,2,2],4],
+ ['esquinaG',[[0,0],[1,0],[2,0],[0,1],[0,2]],[2,2,2,2],4],
+ ['U',[[0,0],[1,0],[2,0],[0,1],[2,1]],[1,1,2,2],4],
+ ['linea5',[[0,0],[1,0],[2,0],[3,0],[4,0]],[2,2,2,2],5],
+ ['cuadrado3',[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2]],[.4,.6,.8,1],5]
 ];
+const BSHAPES=[],B_SHAPE_META=[],B_EASY=[[],[],[],[]],B_HARD=[];
+B_FAMILIES.forEach(([name,cells,easy,hard])=>{const rots=bOrientations(cells);rots.forEach((r,ri)=>{BSHAPES.push(r);B_SHAPE_META.push({fam:name,rot:ri,n:rots.length});for(let d=0;d<4;d++)B_EASY[d].push(easy[d]/rots.length);B_HARD.push(hard/rots.length);});});
 let bgrid=[],bpieces=[],bselected=-1,bscore=0,bturn=0,bRescueUsed=false,bcombo=0,bBestCombo=0,bNoClear=0,bdragging=false,bdragMoved=false,bdragStart=null,bpreview=null;
 const bPops=[];
 let bTime=0,bBest=0,bHints=1,bSwaps=1,bShapeJokers=1,bHintTarget=null,bPressure=0,bPressureMsg=false,bSkin=0,bJokerPicker=false;
@@ -26,8 +41,6 @@ function bNew(){bgrid=Array.from({length:BC},()=>Array(BC).fill(-1));for(let k=0
 // La presión sube con el tiempo de juego (desde 1 min) y al acercarse al récord personal.
 function bUpdatePressure(){const timeP=clamp01((bTime/1000-60)/240),recP=bBest>0?clamp01((bscore-.6*bBest)/(.4*bBest)):0;bPressure=Math.max(timeP,recP);
  if(bPressure>.5&&!bPressureMsg){bPressureMsg=true;say('Gato Negro','El tablero se pone difícil… piensa bien dónde va cada botón.',3200);}}
-const B_EASY=[[7,6,6,3,4,2,2,5,3,3,3,3,3,3,2,2,2,2,2,1,1,1,1,2,2],[5,5,5,3,3,2,2,3,3,3,3,3,3,2,2,2,2,2,1,1,1,1,1,2,2],[3,3,3,3,3,2,2,3,3,3,3,2,2,2,2,2,2,1,1,1,1,1,1,1,1],[2,3,3,3,2,2,2,3,3,3,3,2,2,2,2,2,2,1,1,1,1,1,1,1,1]];
-const B_HARD=[1,1,1,1,2,2,2,2,3,3,3,3,3,3,3,4,4,4,4,4,5,5,5,5,5];
 function bNormalizeCells(cells){const mx=Math.min(...cells.map(c=>c[0])),my=Math.min(...cells.map(c=>c[1]));return cells.map(([x,y])=>[x-mx,y-my]);}
 function bPiece(){const base=B_EASY[dIdx()],hard=B_HARD.map(v=>v*(dIdx()===0?.65:dIdx()===1?.85:dIdx()===2?1:1.08)),w=base.map((v,i)=>v*(1-bPressure)+hard[i]*bPressure);
  let roll=Math.random()*w.reduce((a,b)=>a+b,0),idx=0;for(;idx<w.length-1;idx++){roll-=w[idx];if(roll<=0)break;}
@@ -44,8 +57,35 @@ function bSolvable(deal){let nodes=0,exhausted=false;
   return false;}
  return dfs(bgrid,deal);}
 function bTightness(deal){let n=0;deal.forEach(p=>{for(let y=0;y<BC;y++)for(let x=0;x<BC;x++)if(bCanOn(bgrid,p,x,y))n++;});return n;}
+// ---------- Repartidor inteligente ----------
+// Un "hueco muerto" es una casilla vacía en una región tan pequeña que casi nada la rellena. El repartidor prueba
+// manos candidatas y se queda con una que se pueda colocar COMPLETA sin crear huecos nuevos (en todas las dificultades;
+// Difícil/Experto toleran algo más). Si ninguna cumple tras muchos intentos, usa la mejor que encontró.
+function bHoleScore(g){const seen=new Uint8Array(BC*BC);let pen=0;
+ for(let y=0;y<BC;y++)for(let x=0;x<BC;x++){if(g[y][x]!==-1||seen[y*BC+x])continue;
+  let n=0;const st=[[x,y]];seen[y*BC+x]=1;
+  while(st.length){const [cx,cy]=st.pop();n++;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const X=cx+a,Y=cy+b;if(X<0||X>=BC||Y<0||Y>=BC||g[Y][X]!==-1||seen[Y*BC+X])return;seen[Y*BC+X]=1;st.push([X,Y]);});}
+  pen+=n===1?3:n===2?1.5:n===3?.5:0;}
+ return pen;}
+function bApplyInfo(g,p,x,y){const h=g.map(r=>r.slice());p.cells.forEach(([dx,dy])=>h[y+dy][x+dx]=p.color);const {rows,cols}=bFullLines(h);rows.forEach(r=>{for(let c=0;c<BC;c++)h[r][c]=-1;});cols.forEach(c=>{for(let r=0;r<BC;r++)h[r][c]=-1;});return{g:h,lines:rows.length+cols.length};}
+// Busca (con haz de K mejores colocaciones por pieza) la secuencia que deja menos huecos muertos. Devuelve {pen,val,first}.
+function bPlan(pieces,K){K=K||3;const items=[];pieces.forEach((p,i)=>{if(p)items.push({p,i});});
+ let best={pen:Infinity,val:Infinity,first:null};if(!items.length)return best;
+ function rec(g,rem,first,lines){
+  if(!rem.length){const pen=bHoleScore(g),val=pen-.35*lines;if(val<best.val)best={pen,val,first};return;}
+  rem.forEach(it=>{const rest=rem.filter(o=>o!==it),cand=[];
+   for(let y=0;y<BC;y++)for(let x=0;x<BC;x++){if(!bCanOn(g,it.p,x,y))continue;const r=bApplyInfo(g,it.p,x,y);cand.push({g:r.g,lines:r.lines,s:bHoleScore(r.g)-.35*r.lines,x,y});}
+   cand.sort((a,b)=>a.s-b.s);
+   cand.slice(0,K).forEach(c=>rec(c.g,rest,first||{i:it.i,x:c.x,y:c.y},lines+c.lines));});}
+ rec(bgrid,items,null,0);return best;}
+const B_HOLE_ALLOW=[0,0,.5,1.5];
 function bDeal(){bUpdatePressure();let deal=[];
- for(let tries=0;tries<60;tries++){deal=[bPiece(),bPiece(),bPiece()];if(!deal.every(p=>bHasMoveOn(bgrid,p)))continue;if(!bSolvable(deal))continue;return deal;}
+ const base=bHoleScore(bgrid),allow=B_HOLE_ALLOW[dIdx()];let bestDeal=null,bestPen=1e9;
+ for(let tries=0;tries<48;tries++){deal=[bPiece(),bPiece(),bPiece()];if(!deal.every(p=>bHasMoveOn(bgrid,p)))continue;
+  let pen=bPlan(deal,3).pen;if(pen===Infinity){if(!bSolvable(deal))continue;pen=40;}
+  if(pen<bestPen){bestPen=pen;bestDeal=deal;}
+  if(pen<=base+allow)return deal;}
+ if(bestDeal)return bestDeal;
  // Respaldo: el DFS intenta comprobar tres piezas unitarias. Si el tablero está demasiado apretado, no se afirma que el trato sea solvable.
  const singles=[0,1,2].map(()=>({cells:[[0,0]],color:ri(7)}));if(bSolvable(singles))return singles;if(bgrid.some(row=>row.some(v=>v===-1)))return [singles[0],null,null];
  return deal;}
@@ -60,11 +100,13 @@ function bPlace(piece,x,y){
  if(clear.size){
   // Combo encadenado: la racha sobrevive hasta 2 jugadas sin limpiar; el multiplicador llega a x8.
   bcombo++;bNoClear=0;bBestCombo=Math.max(bBestCombo,bcombo);
-  const multiplier=Math.min(8,1+bcombo),base=clear.size*20,multiBonus=lines>1?150*(lines-1):0,comboBonus=100*bcombo;
+  // Multiplicador = líneas rotas a la vez + racha acumulada (rompes 5 de golpe → x5; si además vienes en racha, suma más). Tope x10.
+  const multiplier=Math.min(10,lines+bcombo-1),base=clear.size*20,multiBonus=lines>1?150*(lines-1):0,comboBonus=100*bcombo;
   const gained=(base+multiBonus)*multiplier+comboBonus;bscore+=gained;
   clear.forEach(k=>bgrid[Math.floor(k/BC)][k%BC]=-1);
-  bPops.push({big:multiplier>1?'COMBO x'+multiplier:(lines>1?lines+' LÍNEAS':'¡LÍNEA!'),sub:(multiplier>1&&lines>1?lines+' líneas · ':'')+'+'+gained.toLocaleString('es-CL'),life:70,max:70,hot:multiplier>=4});
-  say('Coraline',bcombo>=3?'¡Eso fue increíble! ¡Sigue el combo!':'¡Línea despejada! ¡Buen trabajo!',1800);
+  const LN=['','','DOBLE','TRIPLE','CUÁDRUPLE','QUÍNTUPLE','SÉXTUPLE','¡LEYENDA!','¡LEYENDA!','¡LEYENDA!','¡LEYENDA!','¡LEYENDA!','¡LEYENDA!','¡LEYENDA!','¡LEYENDA!','¡LEYENDA!','¡LEYENDA!'];
+  bPops.push({big:multiplier>1?'COMBO x'+multiplier:'¡LÍNEA!',sub:(lines>1?LN[Math.min(lines,16)]+' · '+lines+' líneas · ':'')+(bcombo>1?'racha '+bcombo+' · ':'')+'+'+gained.toLocaleString('es-CL'),life:84,max:84,hot:multiplier>=4,lines:lines});
+  say('Coraline',lines>=3?'¡'+lines+' líneas de golpe! ¡Increíble!':bcombo>=3?'¡Eso fue increíble! ¡Sigue el combo!':'¡Línea despejada! ¡Buen trabajo!',1800);
   SFX.pop(Math.min(4,lines));
   if(bgrid.every(r=>r.every(v=>v===-1))){bscore+=800;bSkin=(bSkin+1)%4;floats.push({x:240,y:380,txt:'¡TABLERO LIMPIO! +800 · NUEVO DISEÑO',c:'#8fe9c9',life:110});say('Coraline','¡Has vaciado el tablero! Los botones brillan con un nuevo diseño.',3200);}
   if(bcombo%4===0){bHints++;say('Gato Negro','¡Racha x'+bcombo+'! Ganaste otra 💡 pista.',2600);}
@@ -89,19 +131,20 @@ const B_FINGER_GAP=46,B_SCALE=1.18,B_GAIN_X=1.5,B_GAIN_Y=1.85;
 // Táctil: la pieza parte del hueco de la bandeja y se mueve más rápido que el dedo (ganancia), con un poco de
 // elevación para que el dedo no la tape. Ratón: la pieza sigue al puntero exacto.
 function bFloat(lift){const p=bpieces[bselected],bb=bPieceBounds(p),pw=bb.w*BS,ph=bb.h*BS;let cx=mouseX,cy=mouseY;
- if(lift&&bdragStart){const sx=15+bselected*153+71,sy=597,dx=mouseX-bdragStart.x,dy=mouseY-bdragStart.y;
+ if(lift&&bdragStart){const sx=15+bselected*153+71,sy=B_TRAY_Y+62,dx=mouseX-bdragStart.x,dy=mouseY-bdragStart.y;
   cx=sx+dx*B_GAIN_X;cy=sy+dy*B_GAIN_Y-Math.min(B_FINGER_GAP,Math.max(0,-dy)*.5);}
  else if(lift)cy-=ph/2+B_FINGER_GAP;
  cx=Math.max(20,Math.min(W-20,cx));cy=Math.max(TOP+10,Math.min(H-20,cy));
  return{left:cx-pw/2,top:cy-ph/2,pw,ph,cx,cy,bb};}
-function bShowFloat(){return bselected>=0&&!!bpieces[bselected]&&(bdragging||(lastPtr==='mouse'&&mouseY<525));}
+function bShowFloat(){return bselected>=0&&!!bpieces[bselected]&&(bdragging||(lastPtr==='mouse'&&mouseY<B_PILL_Y-4));}
 function bTargetAt(lift){const p=bpieces[bselected],f=bFloat(lift);
  const inside=p.cells.some(([dx,dy])=>{const cx=f.left+(dx+.5)*BS,cy=f.top+(dy+.5)*BS;return cx>=BX&&cx<BX+BC*BS&&cy>=BY&&cy<BY+BC*BS;});
  if(!inside)return null;const col=Math.round((f.left-BX)/BS),row=Math.round((f.top-BY)/BS);return{col,row,valid:bCan(p,col,row),f};}
 function bUpdatePreview(){if(!bShowFloat()){bpreview=null;return;}bpreview=bTargetAt(lastPtr==='touch');}
 // ---------- Comodines (cuestan puntos) ----------
 function bCost(){return Math.max(150,Math.round(bscore*.1/10)*10);}
-function bBestMove(){let best=null,bs=-1e9;
+function bBestMove(){const pl=bPlan(bpieces,4);if(pl.first)return pl.first;return bBestMoveSimple();}
+function bBestMoveSimple(){let best=null,bs=-1e9;
  bpieces.forEach((p,i)=>{if(!p)return;for(let y=0;y<BC;y++)for(let x=0;x<BC;x++){if(!bCan(p,x,y))continue;
   const g=bgrid.map(r=>r.slice());p.cells.forEach(([dx,dy])=>g[y+dy][x+dx]=p.color);const f=bFullLines(g),lines=f.rows.length+f.cols.length;
   let contact=0;p.cells.forEach(([dx,dy])=>{[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const X=x+dx+a,Y=y+dy+b;if(X<0||X>=BC||Y<0||Y>=BC||bgrid[Y][X]!==-1)contact++;});});
@@ -122,22 +165,25 @@ function bUseSwap(){if(state!=='play'||mode!=='blocks')return;
  const nd=bDeal();bpieces=bpieces.map((p,i)=>p?nd[i]:null);bSwaps--;bscore-=cost;score=bscore;bselected=-1;bdragging=false;bpreview=null;bHintTarget=null;
  floats.push({x:438,y:120,txt:'−'+cost,c:'#ff8eae',life:60});SFX.bounce();say('Gato Negro','¡Botones nuevos! Úsalos con cabeza.',2600);}
 
-const B_JOKER_CATALOG=[0,1,2,4,5,6,7,9,11,15,16,21,22,23,24];
+function bShapeIdx(fam,rot){return B_SHAPE_META.findIndex(m=>m.fam===fam&&m.rot===(rot||0));}
+const B_JOKER_CATALOG=[['punto',0],['domino',0],['domino',1],['linea3',0],['linea3',1],['esquina',0],['esquina',1],['esquina',2],['esquina',3],['cuadrado',0],['linea4',0],['linea4',1],['T',0],['L',0],['J',0],['S',0],['Z',0],['rect',0],['rect',1],['linea5',0]].map(([f,r])=>bShapeIdx(f,r));
 function bUseShapeJoker(){if(state!=='play'||mode!=='blocks')return;if(bShapeJokers<=0){say('Gato Negro','El comodín de forma ya se usó en esta partida.',2200);return;}if(bselected<0||!bpieces[bselected]){say('Gato Negro','Primero selecciona una pieza que quieras sustituir.',2200);return;}const cost=Math.max(250,Math.round(bscore*.18/10)*10);if(bscore<cost){say('Gato Negro','Necesitas '+cost+' puntos para usar el comodín de forma.',2200);return;}bJokerPicker=true;}
 function bChooseShape(i){if(!bJokerPicker||!bpieces[bselected])return;const cost=Math.max(250,Math.round(bscore*.18/10)*10),shape=BSHAPES[B_JOKER_CATALOG[i]];if(!shape)return;if(bscore<cost){bJokerPicker=false;return;}bscore-=cost;score=bscore;bpieces[bselected]={cells:bNormalizeCells(shape),color:ri(7)};bShapeJokers--;bJokerPicker=false;bHintTarget=null;bselected=-1;SFX.ready();say('Gato Negro','Pieza cambiada. ¡Que sea una jugada decisiva!',2400);}
-function bCircleBtn(x,y,label,id,uses,cost,ok){ctx.save();const g=ok?.5+.5*Math.sin(tick*.08):0;ctx.shadowColor='#ffd166';ctx.shadowBlur=ok?10+8*g:0;ctx.fillStyle=ok?'#3a1d62':'#1a0f28';ctx.beginPath();ctx.arc(x,y,22,0,TAU);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle=ok?'#ffd166':'#5a4a70';ctx.lineWidth=3;ctx.stroke();ctx.globalAlpha=ok?1:.45;txt(label,x,y+8,'22px sans-serif','#fff');ctx.globalAlpha=1;
- ctx.fillStyle=uses>0?'#06d6a0':'#ff5d8f';ctx.beginPath();ctx.arc(x+17,y-17,10,0,TAU);ctx.fill();txt(String(uses),x+17,y-13,'900 13px Quicksand,sans-serif','#07050e');
- txt('−'+cost,x,y+38,'800 12px Quicksand,sans-serif',ok?'#ffd166':'#8d78a8');ctx.restore();hits.push({x:x-26,y:y-26,w:52,h:52,id});}
+function bPillBtn(x,y,w,h,icon,label,id,uses,cost,ok){ctx.save();const g=ok?.5+.5*Math.sin(tick*.08):0;
+ ctx.shadowColor='#ffd166';ctx.shadowBlur=ok?8+8*g:0;ctx.fillStyle=ok?'#3a1d62':'#1a0f28';rr(x,y,w,h,h/2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle=ok?'#ffd166':'#5a4a70';ctx.lineWidth=2.5;ctx.stroke();
+ ctx.globalAlpha=ok?1:.5;txt(icon,x+25,y+h/2+8,'22px sans-serif','#fff');txt(label,x+w/2+12,y+h/2-2,'800 12px Quicksand,sans-serif','#fff');txt(uses<=0?'agotado':(typeof cost==='string'?cost:'−'+cost+' pts'),x+w/2+12,y+h/2+13,'700 10px Quicksand,sans-serif',ok?'#ffd166':'#b79cd6');ctx.globalAlpha=1;
+ ctx.fillStyle=uses>0?'#06d6a0':'#ff5d8f';ctx.beginPath();ctx.arc(x+w-9,y+7,9,0,TAU);ctx.fill();txt(String(uses),x+w-9,y+11,'900 12px Quicksand,sans-serif','#07050e');ctx.restore();hits.push({x,y,w,h,id});}
 
 function drawBlocks(){
  drawSky();bUpdatePressure();
  ctx.fillStyle='rgba(10,5,20,.94)';ctx.fillRect(0,0,W,TOP);
- txt('✦ EL TABLERO DE CORALINE ✦',240,27,'700 18px Quicksand,sans-serif','#ffd166');
- if(bcombo>0)txt('🔥 COMBO x'+Math.min(8,1+bcombo)+' · racha '+bcombo+' · quedan '+(3-bNoClear)+' jugadas',240,49,'900 14px Quicksand,sans-serif','#ffd166');else txt('BOTONES ENCANTADOS · DISEÑO '+(bSkin+1),240,49,'700 10px Quicksand,sans-serif','#cdb6ea');
+ txt('✦ EL TABLERO DE CORALINE ✦',226,27,'700 16px Quicksand,sans-serif','#ffd166');
+ [[404,'⏸','pause'],[448,muted?'🔇':'🔊','mute']].forEach(([x,t,id])=>{ctx.fillStyle='#2a1346';ctx.beginPath();ctx.arc(x,28,17,0,TAU);ctx.fill();ctx.strokeStyle='#9b5de5';ctx.lineWidth=2;ctx.stroke();txt(t,x,34,'16px sans-serif','#fff');hits.push({x:x-17,y:11,w:34,h:34,id});});
+ if(bcombo>0)txt('🔥 RACHA '+bcombo+' · el próximo combo suma +'+bcombo+' · quedan '+(3-bNoClear)+' jugadas',226,49,'900 11.5px Quicksand,sans-serif','#ffd166');else txt('Rompe varias líneas a la vez para multiplicar tus puntos',226,49,'700 10px Quicksand,sans-serif','#cdb6ea');
  ctx.save();ctx.shadowColor='#06d6a0';ctx.shadowBlur=14;ctx.fillStyle='rgba(20,12,36,.96)';rr(120,60,240,35,17);ctx.fill();ctx.strokeStyle='#06d6a0';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();
  txt('✧ '+bscore.toLocaleString('es-CL')+' PUNTOS ✧',240,83,'900 19px Quicksand,sans-serif','#fff');
- ctx.fillStyle='#2a1346';rr(8,62,108,30,14);ctx.fill();ctx.strokeStyle='#9b5de5';ctx.lineWidth=1.5;ctx.stroke();txt(blocksStyle==='square'?'Cuadrado':'Redondo',62,82,'700 11px Quicksand,sans-serif','#fff');hits.push({x:8,y:62,w:108,h:30,id:'bstyle'});
- const cost=bCost();bCircleBtn(336,72,'💡','bLamp',bHints,cost,bHints>0&&bscore>=cost);bCircleBtn(386,72,'🔄','bSwap',bSwaps,cost,bSwaps>0&&bscore>=cost);const jcost=Math.max(250,Math.round(bscore*.18/10)*10);bCircleBtn(436,72,'🧩','bShape',bShapeJokers,jcost,bShapeJokers>0&&bselected>=0&&bscore>=jcost);
+ ctx.fillStyle='#2a1346';rr(8,62,100,30,14);ctx.fill();ctx.strokeStyle='#9b5de5';ctx.lineWidth=1.5;ctx.stroke();txt(blocksStyle==='square'?'Cuadrado':'Redondo',58,82,'700 11px Quicksand,sans-serif','#fff');hits.push({x:8,y:62,w:100,h:30,id:'bstyle'});
+ txt('RÉCORD',420,73,'700 9px Quicksand,sans-serif','#b79cd6');txt(bBest>0?bBest.toLocaleString('es-CL'):'—',420,90,'900 14px Quicksand,sans-serif','#ffd166');
  if(bPressure>.05){ctx.fillStyle='#1a1228';rr(8,95,108,4,2);ctx.fill();ctx.fillStyle=bPressure>.66?'#ff5d8f':bPressure>.33?'#ff9f43':'#ffd166';rr(8,95,108*bPressure,4,2);ctx.fill();}
  ctx.save();ctx.shadowColor='#9b5de5';ctx.shadowBlur=18;ctx.fillStyle='rgba(24,12,42,.95)';rr(BX-7,BY-7,BC*BS+14,BC*BS+14,15);ctx.fill();ctx.strokeStyle='#9b5de5';ctx.lineWidth=2;ctx.stroke();ctx.restore();
  const sq=blocksStyle==='square'?2:7;
@@ -153,24 +199,27 @@ function drawBlocks(){
   hp.cells.forEach(([dx,dy])=>{const x=BX+(bHintTarget.x+dx)*BS,y=BY+(bHintTarget.y+dy)*BS;ctx.save();ctx.shadowColor='#ffd166';ctx.shadowBlur=28*pulse;ctx.fillStyle='rgba(255,209,102,'+(.35+.3*pulse)+')';rr(x,y,BS,BS,sq);ctx.fill();ctx.strokeStyle='#fff3c4';ctx.lineWidth=3.5;ctx.stroke();ctx.restore();});}
  // Guía de destino: casillas donde quedará la pieza (contorno), más las líneas que se completarían.
  bUpdatePreview();
- if(bpreview&&bShowFloat()){const p=bpieces[bselected],ok=bpreview.valid;
+ if(bpreview&&bShowFloat()){const p=bpieces[bselected],ok=bpreview.valid;let nl=0;
   if(ok){const g=bgrid.map(r=>r.slice());p.cells.forEach(([dx,dy])=>g[bpreview.row+dy][bpreview.col+dx]=p.color);const f=bFullLines(g);
    const gp=.5+.5*Math.sin(tick*.18);ctx.save();ctx.shadowColor='#ffd166';ctx.shadowBlur=18;f.rows.forEach(r=>{ctx.fillStyle='rgba(255,209,102,'+(.32+.2*gp)+')';ctx.fillRect(BX,BY+r*BS,BC*BS,BS);ctx.strokeStyle='#ffe38f';ctx.lineWidth=3;ctx.strokeRect(BX,BY+r*BS,BC*BS,BS);});f.cols.forEach(c=>{ctx.fillStyle='rgba(255,209,102,'+(.32+.2*gp)+')';ctx.fillRect(BX+c*BS,BY,BS,BC*BS);ctx.strokeStyle='#ffe38f';ctx.lineWidth=3;ctx.strokeRect(BX+c*BS,BY,BS,BC*BS);});ctx.restore();
-   const n=f.rows.length+f.cols.length;if(n>0)txt('¡'+n+(n>1?' LÍNEAS':' LÍNEA')+'!',240,BY-14,'900 18px Quicksand,sans-serif','#ffe38f');}
+   nl=f.rows.length+f.cols.length;}
   p.cells.forEach(([dx,dy])=>{const gx=bpreview.col+dx,gy=bpreview.row+dy;if(gx<0||gx>=BC||gy<0||gy>=BC)return;
    ctx.save();ctx.fillStyle=ok?'rgba(6,214,160,.30)':'rgba(255,93,143,.30)';rr(BX+gx*BS+1,BY+gy*BS+1,BS-2,BS-2,sq);ctx.fill();ctx.strokeStyle=ok?'#06d6a0':'#ff5d8f';ctx.lineWidth=2.5;ctx.stroke();ctx.restore();});
-  txt(ok?'✓ POSICIÓN VÁLIDA':'✕ NO CABE AHÍ',240,490,'900 15px Quicksand,sans-serif',ok?'#06d6a0':'#ff8eae');
+  txt(ok?('✓ POSICIÓN VÁLIDA'+(nl>0?' · ¡'+nl+(nl>1?' LÍNEAS':' LÍNEA')+'!':'')):'✕ NO CABE AHÍ',240,470,'900 14px Quicksand,sans-serif',ok?(nl>0?'#ffe38f':'#06d6a0'):'#ff8eae');
  }
  if(!(bpreview&&bShowFloat()))txt(bdragging?'Suelta sobre el tablero para colocar':IS_TOUCH?'Arrastra un botón al tablero':'Arrastra un botón al tablero o elígelo y haz clic',240,470,'600 12px Quicksand,sans-serif',bdragging?'#06d6a0':'#e4d5f5');
- bpieces.forEach((p,i)=>{const x=15+i*153,y=535,w=143,h=125;ctx.save();ctx.fillStyle=bselected===i?'rgba(44,25,70,.98)':'rgba(22,12,38,.94)';rr(x,y,w,h,15);ctx.fill();ctx.strokeStyle=bselected===i?'#06d6a0':'#b79cd6';ctx.lineWidth=bselected===i?3.5:2;ctx.stroke();if(bselected===i){ctx.shadowColor='#06d6a0';ctx.shadowBlur=15;ctx.stroke();}ctx.restore();
+ {const cost=bCost(),jcost=Math.max(250,Math.round(bscore*.18/10)*10);
+  bPillBtn(14,B_PILL_Y,148,44,'💡','Pista','bLamp',bHints,cost,bHints>0&&bscore>=cost);
+  bPillBtn(166,B_PILL_Y,148,44,'🔄','Cambiar','bSwap',bSwaps,cost,bSwaps>0&&bscore>=cost);
+  bPillBtn(318,B_PILL_Y,148,44,'🧩','Forma','bShape',bShapeJokers,bselected>=0?jcost:'elige una pieza',bShapeJokers>0&&bselected>=0&&bscore>=jcost);}
+ bpieces.forEach((p,i)=>{const x=15+i*153,y=B_TRAY_Y,w=143,h=B_TRAY_H;ctx.save();ctx.fillStyle=bselected===i?'rgba(44,25,70,.98)':'rgba(22,12,38,.94)';rr(x,y,w,h,15);ctx.fill();ctx.strokeStyle=bselected===i?'#06d6a0':'#b79cd6';ctx.lineWidth=bselected===i?3.5:2;ctx.stroke();if(bselected===i){ctx.shadowColor='#06d6a0';ctx.shadowBlur=15;ctx.stroke();}ctx.restore();
   if(p){ctx.save();if(bdragging&&bselected===i)ctx.globalAlpha=.3;const bb=bPieceBounds(p),sz=Math.min(25,88/bb.w,66/bb.h),ox=x+(w-bb.w*sz)/2,oy=y+14+(74-bb.h*sz)/2;
    p.cells.forEach(([dx,dy])=>bDrawButtonCell(ox+(dx+.5)*sz,oy+(dy+.5)*sz,p.color,1,Math.min(.9,sz/BS*.95)));ctx.restore();
    txt(bselected===i?'✦ SELECCIONADO':'BOTÓN '+(i+1),x+w/2,y+111,'800 10px Quicksand,sans-serif',bselected===i?'#06d6a0':'#e4d5f5');
   }else txt('USADO',x+w/2,y+70,'700 12px Quicksand,sans-serif','#8d78a8');
   hits.push({x,y,w,h,id:'bp'+i});
  });
- txt('Completa filas o columnas · ¡encadena combos para multiplicar puntos!',240,682,'600 11px Quicksand,sans-serif','#ffd166');
- menuBtn('Pausa',690,'pause');
+ txt('Cada línea extra rota a la vez suma +1 al combo · las rachas también suman',240,690,'600 11px Quicksand,sans-serif','#ffd166');
  // Pieza flotante: completamente opaca y siempre por encima de todo lo demás.
  if(bShowFloat()){const p=bpieces[bselected],f=bFloat(lastPtr==='touch');
   const S=BS*B_SCALE,pos2=([dx,dy])=>[f.cx+(dx+.5-f.bb.w/2)*S,f.cy+(dy+.5-f.bb.h/2)*S];
@@ -178,7 +227,9 @@ function drawBlocks(){
   ctx.save();ctx.shadowColor='#ffffff';ctx.shadowBlur=10;p.cells.forEach(c=>{const [x,y]=pos2(c);bDrawButtonCell(x,y,p.color,1,.94*B_SCALE);});ctx.restore();
   if(bdragging&&lastPtr==='touch'){ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=2;ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(mouseX,mouseY-14);ctx.lineTo(f.cx,f.cy+f.ph*B_SCALE/2+4);ctx.stroke();ctx.setLineDash([]);
    ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(mouseX,mouseY,9,0,TAU);ctx.fill();}}
- if(bJokerPicker){ctx.save();ctx.fillStyle='rgba(5,3,12,.88)';rr(18,420,444,260,18);ctx.fill();ctx.strokeStyle='#ffd166';ctx.lineWidth=2.5;rr(18,420,444,260,18);ctx.stroke();txt('ELIGE UNA PIEZA · 🧩 COMODÍN',240,446,'900 15px Quicksand,sans-serif','#ffd166');B_JOKER_CATALOG.forEach((si,i)=>{const col=i%5,row=Math.floor(i/5),x=38+col*83,y=464+row*66;const p=bNormalizeCells(BSHAPES[si]),bb=bPieceBounds({cells:p}),sz=Math.min(14,48/bb.w,38/bb.h),ox=x+(54-bb.w*sz)/2,oy=y+(46-bb.h*sz)/2;p.forEach(([dx,dy])=>bDrawButtonCell(ox+(dx+.5)*sz,oy+(dy+.5)*sz,i%7,1,.8));hits.push({x,y,w:54,h:48,id:'bj'+i});});txt('Costo '+Math.max(250,Math.round(bscore*.18/10)*10)+' puntos · toca una figura para sustituir',240,658,'600 11px Quicksand,sans-serif','#e9c6ff');hits.push({x:390,y:635,w:64,h:32,id:'bjcancel'});txt('Cancelar',422,655,'700 10px Quicksand,sans-serif','#fff');ctx.restore();}
+ if(bJokerPicker){ctx.save();ctx.fillStyle='rgba(5,3,12,.95)';rr(18,330,444,360,18);ctx.fill();ctx.strokeStyle='#ffd166';ctx.lineWidth=2.5;rr(18,330,444,360,18);ctx.stroke();txt('ELIGE UNA PIEZA · 🧩 COMODÍN',240,358,'900 15px Quicksand,sans-serif','#ffd166');
+  B_JOKER_CATALOG.forEach((si,i)=>{const col=i%5,row=Math.floor(i/5),x=38+col*83,y=374+row*68;ctx.fillStyle='rgba(60,32,96,.6)';rr(x-6,y-4,66,60,10);ctx.fill();const p=bNormalizeCells(BSHAPES[si]),bb=bPieceBounds({cells:p}),sz=Math.min(14,48/bb.w,40/bb.h),ox=x+(54-bb.w*sz)/2,oy=y+(52-bb.h*sz)/2;p.forEach(([dx,dy])=>bDrawButtonCell(ox+(dx+.5)*sz,oy+(dy+.5)*sz,i%7,1,.8));hits.push({x:x-6,y:y-4,w:66,h:60,id:'bj'+i});});
+  txt('Costo '+Math.max(250,Math.round(bscore*.18/10)*10)+' puntos · toca una figura para sustituir',240,652,'600 11px Quicksand,sans-serif','#e9c6ff');ctx.fillStyle='#2a1346';rr(190,658,100,28,14);ctx.fill();ctx.strokeStyle='#9b5de5';ctx.lineWidth=1.5;ctx.stroke();txt('Cancelar',240,677,'700 12px Quicksand,sans-serif','#fff');hits.push({x:190,y:658,w:100,h:28,id:'bjcancel'});ctx.restore();}
  // Carteles grandes de combo: aparecen con rebote en el centro del tablero.
  for(let i=bPops.length-1;i>=0;i--){const q=bPops[i];q.life--;if(q.life<=0){bPops.splice(i,1);continue;}
   const age=q.max-q.life,sc=age<10?.4+age*.085:1+.04*Math.sin(age*.5),al=Math.min(1,q.life/18);

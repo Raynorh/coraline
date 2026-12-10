@@ -1,6 +1,6 @@
 {
   "name": "coraline",
-  "version": "1.9.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Coraline y el Rescate de los Ratones — juego HTML5 Canvas (sin dependencias)",
   "scripts": {
@@ -9,8 +9,9 @@
     "smoke": "node tests/smoke.js dist --patched",
     "serve": "node tools/serve.js",
     "features": "node tests/features.js dist",
-    "supabase-test": "node tests/supabase.js dist",
-    "test:all": "npm run build && node tests/run.js && node tests/smoke.js dist --patched && node tests/features.js dist && node tests/supabase.js dist",
+    "test:v2": "node tests/v2.js dist",
+    "supabase-test": "node tests/supabase.js dist && node tests/v2.js dist",
+    "test:all": "npm run build && node tests/run.js && node tests/smoke.js dist --patched && node tests/features.js dist && node tests/supabase.js dist && node tests/v2.js dist",
     "release": "node tools/release.js"
   }
 }
