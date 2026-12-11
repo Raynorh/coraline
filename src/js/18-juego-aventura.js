@@ -131,7 +131,7 @@ function kStep(){const p=kP,L=kKeys.l||kTouch.l,Rr=kKeys.r||kTouch.r,J=kKeys.j||
  // enemigos
  kEn.forEach(e=>{if(e.dead)return;const sp2=KD().spd,st=e.stun>0||kStun>0&&e.t!=='r';if(e.stun>0)e.stun--;
   if(!st){if(e.t==='w'){e.x+=e.vx*sp2;if(e.x<e.x0+6||e.x+e.w>e.x1-6){e.vx=-e.vx;e.x=Math.max(e.x0+6,Math.min(e.x1-6-e.w,e.x));}}
-  else if(e.t==='r'){if(!e.act&&p.x>e.x-440)e.act=1;if(e.act){if(!e.vx0)e.vx0=e.dirx||-2.6*sp2;e.vx=e.vx0;e.x+=e.vx;e.vy=Math.min(12,e.vy+KGRAV);e.y+=e.vy;const c=Math.floor((e.x+15)/KT),t=kCols[c];if(t!=null&&e.y+e.h>=t*KT&&e.y+e.h<t*KT+18){e.y=t*KT-e.h;e.vy=0;}if(e.y>KR*KT+80||e.x<-40||e.x>kLen*KT+40)e.dead=2;}}
+  else if(e.t==='r'){if(!e.act&&p.x>e.x-440)e.act=1;if(e.act){if(!e.vx0)e.vx0=e.dirx||-1.7*sp2;e.vx=e.vx0;e.x+=e.vx;e.vy=Math.min(12,e.vy+KGRAV);e.y+=e.vy;const c=Math.floor((e.x+15)/KT),t=kCols[c];if(t!=null&&e.y+e.h>=t*KT&&e.y+e.h<t*KT+18){e.y=t*KT-e.h;e.vy=0;}if(e.y>KR*KT+80||e.x<-40||e.x>kLen*KT+40)e.dead=2;}}
   else{e.x=e.bx+Math.sin(kTime*.03+e.ph)*70;e.y=e.by+Math.sin(kTime*.06+e.ph)*34;}}
   if(p.x+p.w>e.x+3&&p.x<e.x+e.w-3&&p.y+p.h>e.y+3&&p.y<e.y+e.h){
    if((kStar>0&&e.t!=='r')||(kRoll>0&&e.t!=='a')||kBarFly>0){e.dead=1;score+=150;SFX.pop(3);floats.push({x:e.x-kCam,y:e.y+KOY,txt:'+150',life:36,c:'#fff'});}
@@ -156,7 +156,7 @@ function kBossStep(){const b=kBoss,p=kP;if(!b.act){if(p.x>kArena*KT-20){b.act=tr
  if(!(b.stun>0)){if(b.stun>0)b.stun--;
   const L0=(kArena+1)*KT,R0=(kArena+14)*KT;b.x+=b.vx>0?spd:-spd;if(b.x<L0){b.vx=1;}if(b.x>R0){b.vx=-1;}
   const ah=kCols[kArena];b.vy+=KGRAV;b.y+=b.vy;if(b.y+b.h>=ah*KT){b.y=ah*KT-b.h;b.vy=0;}
-  if(b.t%Math.round((150-ph*40)/KD().bossSpd)===0){if(Math.random()<.5){const dir=p.x<b.x?-1:1;kEn.push({t:'r',x:b.x+(dir>0?b.w:-30),y:b.y+b.h-30,w:30,h:30,vx:0,vy:0,act:1,dead:0,stun:0,dirx:dir*(2.6*KD().spd+ph),vx0:dir*(2.6*KD().spd+ph)});SFX.shoot();}else if(b.y+b.h>=ah*KT-1){b.vy=-12.5;b.vx=p.x<b.x?-1:1;}}}
+  if(b.t%Math.round((150-ph*40)/KD().bossSpd)===0){if(Math.random()<.5){const dir=p.x<b.x?-1:1;kEn.push({t:'r',x:b.x+(dir>0?b.w:-30),y:b.y+b.h-30,w:30,h:30,vx:0,vy:0,act:1,dead:0,stun:0,dirx:dir*(1.7*KD().spd+ph*.6),vx0:dir*(1.7*KD().spd+ph*.6)});SFX.shoot();}else if(b.y+b.h>=ah*KT-1){b.vy=-12.5;b.vx=p.x<b.x?-1:1;}}}
  else b.stun--;
  if(p.x+p.w>b.x+6&&p.x<b.x+b.w-6&&p.y+p.h>b.y+4&&p.y<b.y+b.h){
   if(kStar>0||kRoll>0||kBarFly>0){kBossHit();}

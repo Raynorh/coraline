@@ -141,7 +141,7 @@
 
 <script>
 'use strict';
-const VERSION='v2.1.0';
+const VERSION='v2.1.1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const W=480,H=760,R=24,COLS=9,ROWS=11,ROWH=R*Math.sqrt(3),TOP=60,AMMO0=25,MICE0=6;
 const CX=240,CY=655,CANCEL_Y=692; // cañón
@@ -511,10 +511,13 @@ function drawPalace(){const f=(x,y,w,h)=>ctx.fillRect(x,y,w,h);
  win.forEach(([x,y],i)=>{const fl=.75+.25*Math.sin(tick*.05+i*1.7);ctx.fillStyle='rgba(255,190,90,'+fl+')';f(x,y,16,22);ctx.fillStyle='#1b0d26';f(x+7,y,2,22);f(x,y+10,16,2);});
  ctx.fillStyle='#3a1630';rr(165,725,150,26,6);ctx.fill();ctx.strokeStyle='#ff5d8f';ctx.lineWidth=2;ctx.stroke();
  ctx.fillStyle='#ff8fb5';ctx.font='700 15px "Cinzel Decorative",Georgia,serif';ctx.textAlign='center';ctx.fillText('Pink Palace',240,743);}
-function txt(t,x,y,font,color,align){ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align||'center';ctx.fillText(t,x,y);}
+let FONT_MIN=0;const _fmC={};
+function fontMin(f){if(!FONT_MIN)return f;const k=FONT_MIN+f;let r=_fmC[k];if(r)return r;r=f.replace(/(\d+(?:\.\d+)?)px/,(m,n)=>(Math.max(+n,FONT_MIN)+'px'));return _fmC[k]=r;}
+function txt(t,x,y,font,color,align){ctx.font=fontMin(font);ctx.fillStyle=color;ctx.textAlign=align||'center';ctx.fillText(t,x,y);}
 function menuBtn(label,y,id,col){const x=100,w=280,h=46,hover=mouseX>x&&mouseX<x+w&&mouseY>y&&mouseY<y+h;
  ctx.fillStyle=hover?'#4a1d78':'#2a1346';rr(x,y,w,h,23);ctx.fill();ctx.strokeStyle=col||'#9b5de5';ctx.lineWidth=2.5;ctx.stroke();
  txt(label,240,y+30,'700 17px Quicksand,sans-serif','#fff');hits.push({x,y,w,h,id});}
+function menuBtnSm(label,x,y,id,col){const w=140,h=46,hover=mouseX>x&&mouseX<x+w&&mouseY>y&&mouseY<y+h;ctx.fillStyle=hover?'#4a1d78':'#2a1346';rr(x,y,w,h,23);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.stroke();txt(label,x+w/2,y+30,'800 15px Quicksand,sans-serif','#fff');hits.push({x,y,w,h,id});}
 function menuBtnBig(label,y,id,col,pulse){const x=70,w=340,h=62,hover=mouseX>x&&mouseX<x+w&&mouseY>y&&mouseY<y+h,g=pulse?.5+.5*Math.sin(tick*.06):0;
  ctx.shadowColor=col;ctx.shadowBlur=14+10*g;ctx.fillStyle=hover?col:'#2a1346';rr(x,y,w,h,31);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle=col;ctx.lineWidth=3.5;ctx.stroke();
  txt(label,240,y+39,'900 22px Quicksand,sans-serif',hover?'#1a0b2e':'#fff');hits.push({x,y,w,h,id});}
@@ -523,17 +526,18 @@ function drawMenu(){drawSky();moonButton(385,255,58);drawFog(.18);drawPalace();d
  txt('y el Rescate de los Ratones',240,142,'700 20px "Cinzel Decorative",Georgia,serif','#e9c6ff');
  txt('Palacio Rosa • Otro Mundo',240,176,'500 italic 15px Quicksand,sans-serif','#8fe9c9');
  menuBtnBig('🚪 Abrir la Puerta',300,'open','#06d6a0',true);
- menuBtnBig('🏆 Mejores puntajes',376,'scores','#ffd166');
- menuBtn('👤 '+(profile?profile.nickname:'Elegir jugador'),462,'profile','#7fdcff');
- menuBtn('⚙️ Configuración',516,'config');
- if(appleMode)menuBtn('🎼 Apple Music (sonando)',570,'apple','#ff5d8f');
+ menuBtnBig('🐭 Mi Refugio',374,'mousehub','#c39bff',true);
+ menuBtnSm('🏆 Récords',22,462,'scores','#ffd166');
+ menuBtnSm('⚙️ Ajustes',170,462,'config','#9b5de5');
+ menuBtnSm('👤 '+(profile?String(profile.nickname).slice(0,9):'Jugador'),318,462,'profile','#7fdcff');
+ if(appleMode)menuBtn('🎼 Apple Music (sonando)',530,'apple','#ff5d8f');
+ txt('Granja · Cuartel · Defensa · Árbol del Mundo',240,538+(appleMode?60:0),'700 12px Quicksand,sans-serif','#8fe9c9');
  // botón discreto de historia
  const ix=436,iy=724,ih=mouseX>ix-17&&mouseX<ix+17&&mouseY>iy-17&&mouseY<iy+17;ctx.fillStyle=ih?'#4a1d78':'rgba(42,19,70,.7)';ctx.beginPath();ctx.arc(ix,iy,17,0,TAU);ctx.fill();ctx.strokeStyle='#9b5de5';ctx.lineWidth=2;ctx.stroke();
  txt('!',ix,iy+6,'900 18px Quicksand,sans-serif','#e9c6ff');hits.push({x:ix-17,y:iy-17,w:34,h:34,id:'info'});
  txt('🏆 ¡Reta los récords '+(SB&&SB.on()?'compartidos':'de este dispositivo')+'!',240,224,'800 13px Quicksand,sans-serif','#ffd166');
  try{const entries=GAMES?Object.keys(GAMES).map(g=>{const mm=Object.keys(GAMES[g].modes)[0],top=homeRecordFor(g,mm);return top?{g,mm,top}:null;}).filter(Boolean).sort((a,b)=>b.top.score-a.top.score).slice(0,3):[];
   entries.forEach((e,i)=>{const x=45+i*132;ctx.fillStyle='rgba(24,10,40,.94)';rr(x,232,126,54,10);ctx.fill();ctx.strokeStyle='#9b5de5';ctx.lineWidth=1.4;rr(x,232,126,54,10);ctx.stroke();txt(GAMES[e.g].ico+' '+GAMES[e.g].n,x+63,248,'800 11px Quicksand,sans-serif','#e9c6ff');txt(e.top.score.toLocaleString('es-CL'),x+63,264,'900 14px Quicksand,sans-serif','#ffd166');txt(e.top.nickname,x+63,278,'700 9px Quicksand,sans-serif','#8fe9c9');});}catch(_){ }
- menuBtn('🐭 Refugio · Granja · Defensa',620,'mousehub','#8fe9c9');
  txt('Hecho con amor para ti 💚',240,674,'500 13px Quicksand,sans-serif','#b79cd6');}
 function drawCat(){const x=130,y=700;ctx.fillStyle='#07040c';
  ctx.beginPath();ctx.ellipse(x,y+8,26,30,0,0,TAU);ctx.fill();ctx.beginPath();ctx.arc(x,y-28,19,0,TAU);ctx.fill();
@@ -1507,7 +1511,7 @@ function kStep(){const p=kP,L=kKeys.l||kTouch.l,Rr=kKeys.r||kTouch.r,J=kKeys.j||
  // enemigos
  kEn.forEach(e=>{if(e.dead)return;const sp2=KD().spd,st=e.stun>0||kStun>0&&e.t!=='r';if(e.stun>0)e.stun--;
   if(!st){if(e.t==='w'){e.x+=e.vx*sp2;if(e.x<e.x0+6||e.x+e.w>e.x1-6){e.vx=-e.vx;e.x=Math.max(e.x0+6,Math.min(e.x1-6-e.w,e.x));}}
-  else if(e.t==='r'){if(!e.act&&p.x>e.x-440)e.act=1;if(e.act){if(!e.vx0)e.vx0=e.dirx||-2.6*sp2;e.vx=e.vx0;e.x+=e.vx;e.vy=Math.min(12,e.vy+KGRAV);e.y+=e.vy;const c=Math.floor((e.x+15)/KT),t=kCols[c];if(t!=null&&e.y+e.h>=t*KT&&e.y+e.h<t*KT+18){e.y=t*KT-e.h;e.vy=0;}if(e.y>KR*KT+80||e.x<-40||e.x>kLen*KT+40)e.dead=2;}}
+  else if(e.t==='r'){if(!e.act&&p.x>e.x-440)e.act=1;if(e.act){if(!e.vx0)e.vx0=e.dirx||-1.7*sp2;e.vx=e.vx0;e.x+=e.vx;e.vy=Math.min(12,e.vy+KGRAV);e.y+=e.vy;const c=Math.floor((e.x+15)/KT),t=kCols[c];if(t!=null&&e.y+e.h>=t*KT&&e.y+e.h<t*KT+18){e.y=t*KT-e.h;e.vy=0;}if(e.y>KR*KT+80||e.x<-40||e.x>kLen*KT+40)e.dead=2;}}
   else{e.x=e.bx+Math.sin(kTime*.03+e.ph)*70;e.y=e.by+Math.sin(kTime*.06+e.ph)*34;}}
   if(p.x+p.w>e.x+3&&p.x<e.x+e.w-3&&p.y+p.h>e.y+3&&p.y<e.y+e.h){
    if((kStar>0&&e.t!=='r')||(kRoll>0&&e.t!=='a')||kBarFly>0){e.dead=1;score+=150;SFX.pop(3);floats.push({x:e.x-kCam,y:e.y+KOY,txt:'+150',life:36,c:'#fff'});}
@@ -1532,7 +1536,7 @@ function kBossStep(){const b=kBoss,p=kP;if(!b.act){if(p.x>kArena*KT-20){b.act=tr
  if(!(b.stun>0)){if(b.stun>0)b.stun--;
   const L0=(kArena+1)*KT,R0=(kArena+14)*KT;b.x+=b.vx>0?spd:-spd;if(b.x<L0){b.vx=1;}if(b.x>R0){b.vx=-1;}
   const ah=kCols[kArena];b.vy+=KGRAV;b.y+=b.vy;if(b.y+b.h>=ah*KT){b.y=ah*KT-b.h;b.vy=0;}
-  if(b.t%Math.round((150-ph*40)/KD().bossSpd)===0){if(Math.random()<.5){const dir=p.x<b.x?-1:1;kEn.push({t:'r',x:b.x+(dir>0?b.w:-30),y:b.y+b.h-30,w:30,h:30,vx:0,vy:0,act:1,dead:0,stun:0,dirx:dir*(2.6*KD().spd+ph),vx0:dir*(2.6*KD().spd+ph)});SFX.shoot();}else if(b.y+b.h>=ah*KT-1){b.vy=-12.5;b.vx=p.x<b.x?-1:1;}}}
+  if(b.t%Math.round((150-ph*40)/KD().bossSpd)===0){if(Math.random()<.5){const dir=p.x<b.x?-1:1;kEn.push({t:'r',x:b.x+(dir>0?b.w:-30),y:b.y+b.h-30,w:30,h:30,vx:0,vy:0,act:1,dead:0,stun:0,dirx:dir*(1.7*KD().spd+ph*.6),vx0:dir*(1.7*KD().spd+ph*.6)});SFX.shoot();}else if(b.y+b.h>=ah*KT-1){b.vy=-12.5;b.vx=p.x<b.x?-1:1;}}}
  else b.stun--;
  if(p.x+p.w>b.x+6&&p.x<b.x+b.w-6&&p.y+p.h>b.y+4&&p.y<b.y+b.h){
   if(kStar>0||kRoll>0||kBarFly>0){kBossHit();}
@@ -1635,7 +1639,7 @@ function rSpawn(x){const d=dIdx(),r=Math.random(),n=1+Math.floor(rDist/500);
  if(Math.random()<.55){const ar=Math.random()<.5;for(let i=0;i<4;i++)rIt.push({t:'b',x:x+160+i*34,y:ar?Math.sin(i/3*Math.PI)*70+16:16});}
  if(Math.random()<.06&&rHearts<rHMax)rIt.push({t:'h',x:x+90,y:50});}
 function rUpdate(){if(state!=='play'||mode!=='runner')return;fixedSteps(rStep);}
-function rStep(){const d=dIdx(),v0=R_V0[d],sp=(v0+Math.min(6.5,rDist/260))*rSlow;rSlow=Math.min(1,rSlow+.01);rSpeed=sp;
+function rStep(){const d=dIdx(),v0=R_V0[d],sp=(5.4+([11,13,15,16.5][d]-5.4)*Math.min(1,rDist/2600))*rSlow;rSlow=Math.min(1,rSlow+.01);rSpeed=sp;
  rDist+=sp*.05;if(rInv>0)rInv--;if(rShake>0)rShake--;if(rFlash>0)rFlash--;rAnim+=sp*.045;rGround=(rGround+sp)%48;
  const J=rKeys.j||rTouch.j,D=rKeys.d||rTouch.d;
  if(J&&!rJumpHeld&&rY<=0){rVy=14.6;SFX.bounce();}rJumpHeld=!!J;
@@ -1718,7 +1722,7 @@ function pPattern(z){const rnd=Math.random,L=[-1,0,1],pick=()=>L[Math.floor(rnd(
  else{const l=pick();for(let i=0;i<6;i++)pIt.push({t:'b',lane:l,z:z+i*55,h:i===2||i===3?60:0});if(rnd()<.18+d*.04)pObs.push({t:'low',lane:l,z:z+3*55});}
  if(rnd()<.07&&pHearts<pHMax)pIt.push({t:'h',lane:pick(),z:z+240,h:20});}
 function pUpdate(){if(state!=='play'||mode!=='runner3d')return;fixedSteps(pStep);}
-function pStep(){const d=dIdx(),v0=P_V0[d],sp=(v0+Math.min(9,pDist/380))*pSlow;pSlow=Math.min(1,pSlow+.012);
+function pStep(){const d=dIdx(),v0=P_V0[d],sp=(6+([14,16,18,19][d]-6)*Math.min(1,pDist/3400))*pSlow;pSlow=Math.min(1,pSlow+.012);
  pDist+=sp*.045;if(pInv>0)pInv--;if(pShake>0)pShake--;pAnim+=sp*.03;
  pX+=(pLane-pX)*.24;if(pH>0||pVH>0){pH+=pVH;pVH-=.8;if(pH<=0){pH=0;pVH=0;}}if(pSlide>0)pSlide--;
  pObs.forEach(o=>o.z-=sp);pIt.forEach(o=>o.z-=sp);pNextZ-=sp;
@@ -2157,7 +2161,7 @@ function rBtn(x,y,w,h,label,id,o){o=o||{};const on=!o.off,hv=on&&rHover(x,y,w,h)
  else txt(label,x+w/2,y+h/2+fs*.36,'800 '+fs+'px Quicksand,sans-serif',on?'#fff':'#7d6a96');
  ctx.restore();
  if(on)rHit(x,y,w,h,id,o.p);else{const n=refNotes.push(o.note||'Todavía no disponible.')-1;let id2='rf:note:'+n;if(o.need){const m=refMissing(o.need)[0];if(m)id2='rf:need:'+m.res+':'+n;}rHit(x,y,w,h,id2,o.p);}}
-function rWrap(t,x,y,maxW,lh,font,col,align,maxLines){ctx.font=font;const words=String(t).split(' '),lines=[];let l='';
+function rWrap(t,x,y,maxW,lh,font,col,align,maxLines){font=fontMin(font);ctx.font=font;const words=String(t).split(' '),lines=[];let l='';
  words.forEach(w=>{const test=l?l+' '+w:w;if(ctx.measureText(test).width>maxW&&l){lines.push(l);l=w;}else l=test;});if(l)lines.push(l);
  if(maxLines&&lines.length>maxLines){lines.length=maxLines;lines[maxLines-1]=lines[maxLines-1].replace(/\s*\S*$/,'')+'…';}
  lines.forEach((ln,i)=>txt(ln,x,y+i*lh,font,col,align||'center'));return lines.length;}
@@ -2350,7 +2354,7 @@ function farmSpeed(i){const st=refPlotState(i);if(st.s!=='grow')return;const cut
  const p=refPlotPos(i);fxRing(p.x,p.y,'#c39bff',50);fxSpark(p.x,p.y,16,['#c39bff','#fff','#ffd166']);fxText(p.x,p.y-26,'⚡ -'+refFmtTime(cut/1000),'#d9b8ff',true);refMsg('¡Acelerado! Le quitaste '+refFmtTime(cut/1000)+' al cultivo.','#d9b8ff');}
 
 function farmCollectWell(){const n=refWellStored();if(n<=0){refMsg('El pozo aún se está llenando (1 💧 cada '+refFmtTime(refWellMs()/1000)+'). ¡Vuelve en un rato!');return;}
- const room=refCap('agua')-(ref.res.agua||0);if(room<=0){refMsg('Tu reserva de agua está llena (máx. '+refCap('agua')+'). Mejorar el ayuntamiento amplía el almacén.');return;}
+ const room=refCap('agua')-(ref.res.agua||0);if(room<=0){refMsg('Tu reserva de agua está llena (máx. '+refCap('agua')+'). Mejorar la granja amplía el almacén.');return;}
  const take=Math.min(n,room);ref.farm.wellT=Math.max(ref.farm.wellT+take*refWellMs(),Date.now()-refWellCap()*refWellMs());
  refAdd({agua:take},'Pozo de la Granja');refSave();
  for(let i=0;i<Math.min(6,take);i++)fxFly(FARM_WELL.x,FARM_WELL.y+10,refChipPos('agua').x,refChipPos('agua').y,'💧',i*4);
@@ -2366,27 +2370,27 @@ function farmPlant(i){const H=refHac(),pl=H.plots[i],c=ref.farm.sel,d=REF_CROPS[
 function farmHarvest(i){const pl=refHac().plots[i];if(!pl||!pl.crop||refPlotState(i).s!=='ready')return 0;const c=REF_CROPS[pl.crop],n=refCropYield(pl.crop);
  const real=refAdd({[c.res]:n},'Cosecha: '+c.n),got=real[c.res]||0;pl.crop=null;pl.t0=0;ref.farm.harvested++;refXp(2,'cosecha');refSave();
  const p=refPlotPos(i),tp=refChipPos(c.res);fxSpark(p.x,p.y,14);fxText(p.x,p.y-26,'+'+got+' '+refRes(c.res),'#ffd166',true);for(let k=0;k<Math.min(5,got);k++)fxFly(p.x,p.y,tp.x,tp.y,refRes(c.res),k*4);
- if(got<n)refMsg('Tu almacén está lleno: se perdieron '+(n-got)+' '+refRes(c.res)+'. Mejorar el ayuntamiento amplía el almacén.','#ff9eae');return got;}
+ if(got<n)refMsg('Tu almacén está lleno: se perdieron '+(n-got)+' '+refRes(c.res)+'. Mejorar la granja amplía el almacén.','#ff9eae');return got;}
 function farmHarvestAll(){let tot={},cnt=0;for(let i=0;i<refFarmPlots();i++){if(refPlotState(i).s==='ready'){const c=REF_CROPS[refHac().plots[i].crop];const n=farmHarvest(i);tot[c.res]=(tot[c.res]||0)+n;cnt++;}}
  if(!cnt){refMsg('Todavía no hay nada listo para cosechar. Las parcelas listas brillan y tienen un ❗.');return;}refMsg('¡Cosechaste '+cnt+' parcela(s)! '+refCostText(tot),'#ffd166');}
 
 // ---- mejoras: ayuntamiento, producciones, parcelas, haciendas ----
 function farmFx(){fxConfetti(70);fxRing(FARM_HALL.x,FARM_HALL.y,'#ffd166',60);fxRing(FARM_HALL.x,FARM_HALL.y,'#fff',90);fxSpark(FARM_HALL.x,FARM_HALL.y,30);}
-function farmHallUp(){const H=refHac(),L=H.hall;if(L>=REF_MAXL){refMsg('Tu ayuntamiento ya está al máximo.');return;}const cost=balHallCost(L);if(refOverCap(cost)){refMsg('Tu almacén no alcanza para este costo. ¡Sube la producción o el cuartel para ampliarlo!','#ff9eae');return;}
- if(!refCan(cost)){refMsg(refMissingText(cost),'#ff9eae');return;}refSpend(cost,'Ayuntamiento Nv '+(L+1));H.hall++;H.hallPop=Date.now();refXp(6+L*2,'ayuntamiento');refSave();farmFx();
- say('Gato Negro','¡Ayuntamiento nivel '+H.hall+'! Ahora puedes mejorar la producción de tus materiales hasta ese nivel y tu almacén es más grande.',4200);fxText(240,230,'¡Ayuntamiento Nv '+H.hall+'!','#ffd166',true);refMsg('Ayuntamiento nivel '+H.hall+': producciones hasta Nv '+H.hall+' y almacén de '+refCap('semillas')+'.','#ffd166');}
-function farmProdUp(res){const H=refHac(),L=H.prod[res];if(L>=REF_MAXL){refMsg('Esa producción ya está al máximo.');return;}if(L>=H.hall){refMsg('Primero sube el ayuntamiento a nivel '+(L+1)+'.','#ffd7a0');return;}
- const cost=balProdCost(res,L);if(refOverCap(cost)){refMsg('Tu almacén no alcanza para este costo. Sube el ayuntamiento.','#ff9eae');return;}if(!refCan(cost)){refMsg(refMissingText(cost),'#ff9eae');return;}
+function farmHallUp(){const H=refHac(),L=H.hall;if(L>=REF_MAXL){refMsg('Tu granja ya está al máximo.');return;}const cost=balHallCost(L);if(refOverCap(cost)){refMsg('Tu almacén no alcanza para este costo. ¡Sube la producción o el cuartel para ampliarlo!','#ff9eae');return;}
+ if(!refCan(cost)){refMsg(refMissingText(cost),'#ff9eae');return;}refSpend(cost,'Granja Nv '+(L+1));H.hall++;H.hallPop=Date.now();refXp(6+L*2,'granja');refSave();farmFx();
+ say('Gato Negro','¡Granja nivel '+H.hall+'! Ahora puedes mejorar la producción de tus materiales hasta ese nivel y tu almacén es más grande.',4200);fxText(240,230,'¡Granja Nv '+H.hall+'!','#ffd166',true);refMsg('Granja nivel '+H.hall+': producciones hasta Nv '+H.hall+' y almacén de '+refCap('semillas')+'.','#ffd166');}
+function farmProdUp(res){const H=refHac(),L=H.prod[res];if(L>=REF_MAXL){refMsg('Esa producción ya está al máximo.');return;}if(L>=H.hall){refMsg('Primero sube la granja a nivel '+(L+1)+'.','#ffd7a0');return;}
+ const cost=balProdCost(res,L);if(refOverCap(cost)){refMsg('Tu almacén no alcanza para este costo. Sube la granja.','#ff9eae');return;}if(!refCan(cost)){refMsg(refMissingText(cost),'#ff9eae');return;}
  refSpend(cost,'Producción de '+REF_RES_DEF[res].n+' Nv '+(L+1));H.prod[res]=L+1;refXp(3+L,'producción');refSave();fxRing(FARM_HALL.x,FARM_HALL.y,'#8fe9c9',60);fxSpark(FARM_HALL.x,FARM_HALL.y,22,['#8fe9c9','#ffd166','#fff']);
  fxText(240,230,REF_RES_DEF[res].ico+' Producción Nv '+(L+1),'#8fe9c9',true);refMsg('Producción de '+REF_RES_DEF[res].n+' nivel '+(L+1)+': '+(res==='agua'?'el pozo da agua más rápido.':'más cosecha y cultivos más veloces.'),'#8fe9c9');}
 function farmBuyPlot(){const H=refHac();if(H.own>=REF_MAX_PLOTS){refMsg('Esta hacienda ya tiene todas sus parcelas.');return;}const cost=balParcelCost(H.own);
- if(refOverCap(cost)){refMsg('Tu almacén no alcanza para esta parcela. Sube el ayuntamiento para ampliarlo.','#ff9eae');return;}
+ if(refOverCap(cost)){refMsg('Tu almacén no alcanza para esta parcela. Sube la granja para ampliarlo.','#ff9eae');return;}
  if(!refCan(cost)){refMsg('Parcela nueva: '+refCostText(cost)+'. '+refMissingText(cost),'#ff9eae');const m=refMissing(cost)[0];if(m)refGoRes=m.res;return;}
  refSpend(cost,'Parcela nº '+(H.own+1));const i=H.own;H.own++;refXp(4+H.own,'parcela');refSave();const p=refPlotPos(i);fxSpark(p.x,p.y,20,['#ffd166','#8b5a2b','#fff']);fxRing(p.x,p.y,'#ffd166',50);fxText(p.x,p.y-24,'¡Parcela nueva!','#ffd166',true);refMsg('Compraste la parcela nº '+H.own+' de esta hacienda.','#ffd166');}
 function farmBuyHac(){const n=ref.farm.haciendas.length;if(n>=REF_MAX_HAC){refMsg('Ya tienes el máximo de haciendas.');return;}const cost=balHacCost(n);
- if(refOverCap(cost)){refMsg('Tu almacén no alcanza para esta hacienda: sube el ayuntamiento y el cuartel.','#ff9eae');return;}
+ if(refOverCap(cost)){refMsg('Tu almacén no alcanza para esta hacienda: sube la granja y el cuartel.','#ff9eae');return;}
  if(!refCan(cost)){refMsg(refMissingText(cost),'#ff9eae');const m=refMissing(cost)[0];if(m)refGoRes=m.res;return;}
- refSpend(cost,'Nueva hacienda');ref.farm.haciendas.push(refNewHac());ref.farm.cur=n;farmSel=-1;farmSheet=false;refXp(40,'hacienda');refSave();farmFx();fxText(240,230,'¡Nueva hacienda!','#ffd166',true);say('Coraline','¡Tienes una nueva hacienda con su propio ayuntamiento! Empieza de cero, pero crecerá más rápido que la primera.',4600);}
+ refSpend(cost,'Nueva hacienda');ref.farm.haciendas.push(refNewHac());ref.farm.cur=n;farmSel=-1;farmSheet=false;refXp(40,'hacienda');refSave();farmFx();fxText(240,230,'¡Nueva hacienda!','#ffd166',true);say('Coraline','¡Tienes una nueva hacienda con su propia granja! Empieza de cero, pero crecerá más rápido que la primera.',4600);}
 function farmAction(id){
  if(id==='rf:well')return farmCollectWell();
  if(id.startsWith('rf:plot:'))return farmPlant(+id.slice(8));
@@ -2431,7 +2435,7 @@ function drawFarm(){
  ref.farm.haciendas.forEach((h,i)=>{const on=i===ref.farm.cur;rBtn(12+i*58,104,54,24,'🏡 '+(i+1),'rf:hac:'+i,{fs:11,r:9,sel:on,p:3});});
  drawHall(FARM_HALL.x,FARM_HALL.y,refFarmTier(),HC.hallPop);
  rHit(FARM_HALL.x-70,FARM_HALL.y-40,140,100,'rf:sheet',3);
- txt('Ayuntamiento · Nivel '+HC.hall+(HC.hall>=REF_MAXL?' (máx.)':''),240,232,'800 12px Quicksand,sans-serif','#fff');
+ txt('Granja · Nivel '+HC.hall+(HC.hall>=REF_MAXL?' (máx.)':''),240,232,'800 12px Quicksand,sans-serif','#fff');
  txt('toca para mejorar',240,246,'700 9.5px Quicksand,sans-serif','#ffe38f');
  // pozo
  const ws=refWellStored(),wc=refWellCap();drawWell(FARM_WELL.x,FARM_WELL.y,ws,wc);
@@ -2463,7 +2467,7 @@ function drawFarm(){
  const rc=refReadyHere();
  rBtn(10,598,150,46,'🪣 Sacar agua','rf:well',{sub:refWellStored()+' lista(s)',subCol:'#8fdcff'});
  rBtn(165,598,150,46,'🧺 Cosechar todo','rf:harvestall',{sub:rc?rc+' parcela(s) lista(s)':'nada listo aún',subCol:rc?'#ffe38f':'#9d88b8',off:!rc,note:'Todavía no hay nada listo. Las parcelas listas brillan y muestran ❗.'});
- rBtn(320,598,150,46,'🏛 Ayuntamiento','rf:sheet',{sub:'Nv '+HC.hall+' · mejoras y compras',subCol:'#ffe38f',col:'#ffd166'});
+ rBtn(320,598,150,46,'🏛 Granja','rf:sheet',{sub:'Nv '+HC.hall+' · mejoras y compras',subCol:'#ffe38f',col:'#ffd166'});
  // acelerar la parcela elegida
  const ss=farmSel>=0?refPlotState(farmSel):{s:'empty'};
  if(ss.s==='grow'){const sp=balSpeed(ss.rem);rPanel(12,652,456,44,{fill:'rgba(12,5,22,.95)',stroke:'#c39bff'});txt(REF_CROPS[ss.crop].n+' · faltan '+refFmtTime(ss.left),130,679,'800 12px Quicksand,sans-serif','#fff');
@@ -2474,35 +2478,35 @@ function drawFarm(){
 function drawFarmSheet(){const HC=refHac(),L=HC.hall;
  rHit(0,0,W,H,'rf:none',20);ctx.fillStyle='rgba(5,2,12,.84)';ctx.fillRect(0,0,W,H);
  rPanel(8,100,464,590,{fill:'rgba(22,10,40,.99)',stroke:'#ffd166',lw:2.5,r:18});
- txt('🏛 Hacienda '+(ref.farm.cur+1)+' · Ayuntamiento Nv '+L+'/'+REF_MAXL,240,126,'900 15px Quicksand,sans-serif','#ffd166');
+ txt('🏛 Hacienda '+(ref.farm.cur+1)+' · Granja Nv '+L+'/'+REF_MAXL,240,126,'900 15px Quicksand,sans-serif','#ffd166');
  rBtn(424,106,40,30,'✕','rf:sheetx',{fs:13,r:10,p:21});
  // subir ayuntamiento
  const hc=L<REF_MAXL?balHallCost(L):{};rPanel(16,140,448,84,{fill:'rgba(40,20,70,.9)',stroke:'#ffd166'});
- txt('Subir el ayuntamiento',130,160,'900 12px Quicksand,sans-serif','#fff');txt('Desbloquea mejores producciones y amplía tu almacén ('+refCap('semillas')+' máx.)',240,174,'600 9.5px Quicksand,sans-serif','#cdb6ea');
+ txt('Subir la granja',130,160,'900 12px Quicksand,sans-serif','#fff');txt('Desbloquea mejores producciones y amplía tu almacén ('+refCap('semillas')+' máx.)',240,174,'600 9.5px Quicksand,sans-serif','#cdb6ea');
  if(L<REF_MAXL)rCostRow(166,182,hc,{cw:60,gap:4});
  rBtn(330,190,126,28,L>=REF_MAXL?'Máximo':'⬆ Nv '+(L+1),'rf:hallup',{fs:12.5,p:21,off:L>=REF_MAXL||!refCan(hc)||!!refOverCap(hc),col:'#ffd166',need:L<REF_MAXL?hc:null,note:L>=REF_MAXL?'Ya está al máximo.':refOverCap(hc)?'Tu almacén no alcanza para este costo.':refMissingText(hc)});
  // producciones
- txt('PRODUCCIÓN POR MATERIAL (no puede superar el nivel del ayuntamiento)',240,246,'900 10px Quicksand,sans-serif','#8fe9c9');
+ txt('PRODUCCIÓN POR MATERIAL (no puede superar el nivel de la granja)',240,246,'900 10px Quicksand,sans-serif','#8fe9c9');
  REF_PROD_RES.forEach((r,i)=>{const y=254+i*52,pl=HC.prod[r],c=pl<REF_MAXL?balProdCost(r,pl):{},blocked=pl>=L&&pl<REF_MAXL;
   rPanel(16,y,448,48,{fill:'rgba(18,8,34,.92)',r:10});txt(REF_RES_DEF[r].ico,40,y+31,'22px sans-serif','#fff');txt(REF_RES_DEF[r].n+' · Nv '+pl,92,y+19,'800 12px Quicksand,sans-serif','#fff','left');
   ctx.fillStyle='rgba(0,0,0,.5)';rr(78,y+29,100,8,4);ctx.fill();ctx.fillStyle='#8fe9c9';rr(78,y+29,Math.max(4,100*pl/REF_MAXL),8,4);ctx.fill();
   txt(r==='agua'?'1 💧 cada '+refFmtTime(balWellMs(pl)/1000):'cosecha ×'+(1+.1*(pl-1)).toFixed(1)+' · '+Math.round(100*(1-Math.max(.5,1-.025*(pl-1))))+'% más rápido',185,y+19,'600 9px Quicksand,sans-serif','#cdb6ea','left');
   if(pl<REF_MAXL&&!blocked)txt(refCostText(c),185,y+38,'700 9.5px Quicksand,sans-serif',refCan(c)?'#8fe9c9':'#ff9eae','left');
-  else if(blocked)txt('🔒 sube el ayuntamiento a Nv '+(pl+1),185,y+38,'700 9.5px Quicksand,sans-serif','#ffd7a0','left');
-  rBtn(372,y+8,84,32,pl>=REF_MAXL?'Máx.':'⬆ Mejorar','rf:prod:'+r,{fs:11,p:21,off:pl>=REF_MAXL||blocked||!refCan(c)||!!refOverCap(c),need:pl<REF_MAXL&&!blocked?c:null,note:pl>=REF_MAXL?'Ya está al máximo.':blocked?'Primero sube el ayuntamiento a nivel '+(pl+1)+'.':refOverCap(c)?'Tu almacén no alcanza para este costo.':refMissingText(c)});});
+  else if(blocked)txt('🔒 sube la granja a Nv '+(pl+1),185,y+38,'700 9.5px Quicksand,sans-serif','#ffd7a0','left');
+  rBtn(372,y+8,84,32,pl>=REF_MAXL?'Máx.':'⬆ Mejorar','rf:prod:'+r,{fs:11,p:21,off:pl>=REF_MAXL||blocked||!refCan(c)||!!refOverCap(c),need:pl<REF_MAXL&&!blocked?c:null,note:pl>=REF_MAXL?'Ya está al máximo.':blocked?'Primero sube la granja a nivel '+(pl+1)+'.':refOverCap(c)?'Tu almacén no alcanza para este costo.':refMissingText(c)});});
  // parcelas y hacienda nueva
  const pc=HC.own<REF_MAX_PLOTS?balParcelCost(HC.own):{};rPanel(16,518,448,76,{fill:'rgba(40,20,70,.9)',stroke:'#8b5a2b'});
  txt('Parcelas: '+HC.own+'/'+REF_MAX_PLOTS,100,538,'900 12px Quicksand,sans-serif','#fff');if(HC.own<REF_MAX_PLOTS)rCostRow(160,548,pc,{cw:64,gap:4});
- rBtn(330,550,126,32,HC.own>=REF_MAX_PLOTS?'Completa':'+ Parcela','rf:buyplot',{fs:12.5,p:21,off:HC.own>=REF_MAX_PLOTS||!refCan(pc)||!!refOverCap(pc),need:HC.own<REF_MAX_PLOTS?pc:null,note:HC.own>=REF_MAX_PLOTS?'Esta hacienda ya tiene todas sus parcelas.':refOverCap(pc)?'Tu almacén no alcanza: sube el ayuntamiento.':refMissingText(pc)});
+ rBtn(330,550,126,32,HC.own>=REF_MAX_PLOTS?'Completa':'+ Parcela','rf:buyplot',{fs:12.5,p:21,off:HC.own>=REF_MAX_PLOTS||!refCan(pc)||!!refOverCap(pc),need:HC.own<REF_MAX_PLOTS?pc:null,note:HC.own>=REF_MAX_PLOTS?'Esta hacienda ya tiene todas sus parcelas.':refOverCap(pc)?'Tu almacén no alcanza: sube la granja.':refMissingText(pc)});
  const n=ref.farm.haciendas.length,hcst=n<REF_MAX_HAC?balHacCost(n):{};rPanel(16,600,448,82,{fill:'rgba(40,20,70,.9)',stroke:'#c39bff'});
- txt('🏡 Otra hacienda ('+n+'/'+REF_MAX_HAC+')',110,618,'900 12px Quicksand,sans-serif','#fff');txt('Es otro ayuntamiento con sus parcelas y producciones. ¡Mucho más cara!',240,632,'600 9px Quicksand,sans-serif','#cdb6ea');
+ txt('🏡 Otra hacienda ('+n+'/'+REF_MAX_HAC+')',110,618,'900 12px Quicksand,sans-serif','#fff');txt('Es otra hacienda, con su propia granja, parcelas y producciones. ¡Mucho más cara!',240,632,'600 9px Quicksand,sans-serif','#cdb6ea');
  if(n<REF_MAX_HAC)rCostRow(166,640,hcst,{cw:60,gap:4});
- rBtn(330,646,126,30,n>=REF_MAX_HAC?'Máximo':'Comprar','rf:buyhac',{fs:12.5,p:21,off:n>=REF_MAX_HAC||!refCan(hcst)||!!refOverCap(hcst),col:'#c39bff',need:n<REF_MAX_HAC?hcst:null,note:n>=REF_MAX_HAC?'Ya tienes el máximo de haciendas.':refOverCap(hcst)?'Tu almacén no alcanza: sube el ayuntamiento y el cuartel.':refMissingText(hcst)});
+ rBtn(330,646,126,30,n>=REF_MAX_HAC?'Máximo':'Comprar','rf:buyhac',{fs:12.5,p:21,off:n>=REF_MAX_HAC||!refCan(hcst)||!!refOverCap(hcst),col:'#c39bff',need:n<REF_MAX_HAC?hcst:null,note:n>=REF_MAX_HAC?'Ya tienes el máximo de haciendas.':refOverCap(hcst)?'Tu almacén no alcanza: sube la granja y el cuartel.':refMissingText(hcst)});
  if(refToast){const a=Math.min(1,refToast.life/30);ctx.globalAlpha=a;rPanel(20,700,440,40,{fill:'rgba(12,5,22,.97)',stroke:refToast.col});rWrap(refToast.t,240,716,420,14,'700 11px Quicksand,sans-serif',refToast.col,'center',2);ctx.globalAlpha=1;}}
 /* ================= REFUGIO v2.1 — CUARTEL (reclutar, entrenar con temporizador y fusionar ratoncitos) =================
    Misma lógica que la Granja: el cuartel tiene nivel y "cupos" (como las parcelas). Entrenar = sembrar: pagas, pasa el tiempo y
    recoges. Una sola tarjeta por ratón con un botón principal que cambia (Reclutar / Entrenar / Recoger). */
-let tallerSel='recolector',tallerFlash=0,barSheet=false,barSel=-1;
+let tallerSel='recolector',tallerFlash=0,barSheet=false,barSel=-1,tallerInfo=false;
 function refTrainCap(){return Math.min(REF_MAXL,refMaxBarLv()+1);}
 function refCraftCost(id){const c={},mul=balCraftMul(Math.max(0,refCopiesW(id)-1));Object.entries(REF_MOUSE[id].craft).forEach(([k,v])=>c[k]=Math.ceil(v*mul));return c;}
 function refJobOf(id){for(let b=0;b<ref.bars.length;b++){const j=ref.bars[b].jobs;for(let i=0;i<ref.bars[b].own;i++)if(j[i]&&j[i].id===id)return{b,i,job:j[i]};}return null;}
@@ -2529,7 +2533,7 @@ function tallerTrain(id){const lv=refTrainLv(id),m=REF_MOUSE[id];
  if(refJobOf(id)){refMsg('Este ratón ya se está entrenando.','#ffd7a0');return;}
  if(lv>=REF_MAXL){refMsg('Ya está al nivel máximo.');return;}if(lv>=refTrainCap()){refMsg('Tu cuartel necesita nivel '+lv+' para entrenar más a este ratón.','#ffd7a0');return;}
  const slot=refFreeSlot();if(slot<0){refMsg('Todos los cupos del cuartel están ocupados. Espera, acelera o compra otro cupo.','#ffd7a0');return;}
- const L=lv+1,c=refTrainCost(id,L);if(refOverCap(c)){refMsg('Tu almacén no alcanza para este costo: sube el ayuntamiento o el cuartel.','#ff9eae');return;}
+ const L=lv+1,c=refTrainCost(id,L);if(refOverCap(c)){refMsg('Tu almacén no alcanza para este costo: sube la granja o el cuartel.','#ff9eae');return;}
  if(!refCan(c)){refMsg(refMissingText(c),'#ff9eae');const mm=refMissing(c)[0];if(mm)refGoRes=mm.res;return;}
  refSpend(c,'Entrenar '+m.n+' a Nv '+L);refBar().jobs[slot]={id,to:L,t0:Date.now(),dur:balTrainMs(L,refBar().lv)};refSave();
  const sx=slotPos(slot);fxRing(sx.x,sx.y,'#06d6a0',40);fxSpark(sx.x,sx.y,14,['#06d6a0','#fff']);fxText(sx.x,sx.y+40,'💪 ¡A entrenar!','#8fe9c9');refMsg(m.n+' entrena hasta Nv '+L+': tarda '+refFmtTime(balTrainMs(L,refBar().lv)/1000)+'. Puedes cerrar el juego.','#8fe9c9');}
@@ -2538,12 +2542,12 @@ function tallerCollect(b,i){const B=ref.bars[b],j=B.jobs[i];if(!j||refJobLeft(j)
  refMsg(m.n+' sube a nivel '+j.to+': +10% de vida y daño por nivel.','#8fe9c9');}
 function tallerSpeed(i){const j=refBar().jobs[i];if(!j)return;const cut=refSpeedUse(refJobLeft(j));if(!cut)return;j.t0-=cut;refSave();const p=slotPos(i);fxRing(p.x,p.y,'#c39bff',50);fxSpark(p.x,p.y,16,['#c39bff','#fff']);fxText(p.x,p.y+40,'⚡ -'+refFmtTime(cut/1000),'#d9b8ff',true);refMsg('¡Acelerado! Le quitaste '+refFmtTime(cut/1000)+'.','#d9b8ff');}
 function tallerBuySlot(){const B=refBar();if(B.own>=REF_MAX_SLOTS){refMsg('Este cuartel ya tiene todos sus cupos.');return;}const c=balSlotCost(B.own);
- if(refOverCap(c)){refMsg('Tu almacén no alcanza para este cupo: sube el ayuntamiento.','#ff9eae');return;}if(!refCan(c)){refMsg('Cupo nuevo: '+refCostText(c)+'. '+refMissingText(c),'#ff9eae');const mm=refMissing(c)[0];if(mm)refGoRes=mm.res;return;}
+ if(refOverCap(c)){refMsg('Tu almacén no alcanza para este cupo: sube la granja.','#ff9eae');return;}if(!refCan(c)){refMsg('Cupo nuevo: '+refCostText(c)+'. '+refMissingText(c),'#ff9eae');const mm=refMissing(c)[0];if(mm)refGoRes=mm.res;return;}
  refSpend(c,'Cupo de entrenamiento nº '+(B.own+1));const i=B.own;B.own++;refXp(4+B.own,'cupo');refSave();const p=slotPos(i);fxSpark(p.x,p.y,18,['#ffd166','#fff']);fxRing(p.x,p.y,'#ffd166',40);fxText(p.x,p.y+40,'¡Cupo nuevo!','#ffd166',true);refMsg('Compraste el cupo de entrenamiento nº '+B.own+'.','#ffd166');}
-function tallerBarUp(){const B=refBar(),L=B.lv;if(L>=REF_MAXL){refMsg('Tu cuartel ya está al máximo.');return;}const c=balBarLvCost(L);if(refOverCap(c)){refMsg('Tu almacén no alcanza para este costo: sube el ayuntamiento.','#ff9eae');return;}
+function tallerBarUp(){const B=refBar(),L=B.lv;if(L>=REF_MAXL){refMsg('Tu cuartel ya está al máximo.');return;}const c=balBarLvCost(L);if(refOverCap(c)){refMsg('Tu almacén no alcanza para este costo: sube la granja.','#ff9eae');return;}
  if(!refCan(c)){refMsg(refMissingText(c),'#ff9eae');const mm=refMissing(c)[0];if(mm)refGoRes=mm.res;return;}refSpend(c,'Cuartel Nv '+(L+1));B.lv++;refXp(6+L*2,'cuartel');refSave();fxConfetti(60);fxRing(240,230,'#ffd166',70);fxText(240,230,'¡Cuartel Nv '+B.lv+'!','#ffd166',true);
  say('Gato Negro','¡Cuartel nivel '+B.lv+'! Los entrenamientos son más rápidos y tus ratones pueden llegar a nivel '+refTrainCap()+'.',4200);}
-function tallerBuyBar(){const n=ref.bars.length;if(n>=REF_MAX_BAR){refMsg('Ya tienes el máximo de cuarteles.');return;}const c=balBarCost(n);if(refOverCap(c)){refMsg('Tu almacén no alcanza: sube el ayuntamiento y el cuartel.','#ff9eae');return;}
+function tallerBuyBar(){const n=ref.bars.length;if(n>=REF_MAX_BAR){refMsg('Ya tienes el máximo de cuarteles.');return;}const c=balBarCost(n);if(refOverCap(c)){refMsg('Tu almacén no alcanza: sube la granja y el cuartel.','#ff9eae');return;}
  if(!refCan(c)){refMsg(refMissingText(c),'#ff9eae');const mm=refMissing(c)[0];if(mm)refGoRes=mm.res;return;}refSpend(c,'Nuevo cuartel');ref.bars.push(refNewBar());ref.barCur=n;barSheet=false;barSel=-1;refXp(40,'cuartel');refSave();fxConfetti(80);say('Coraline','¡Nuevo cuartel! Más cupos para entrenar a tu ejército a la vez.',4000);}
 function tallerAction(id){
  if(id.startsWith('rf:tm:')){tallerSel=id.slice(6);return;}
@@ -2553,7 +2557,7 @@ function tallerAction(id){
  if(id==='rf:collect'){const j=refJobOf(tallerSel);if(j)tallerCollect(j.b,j.i);return;}
  if(id.startsWith('rf:slot:')){const i=+id.slice(8),B=refBar();if(i===B.own)return tallerBuySlot();const j=B.jobs[i];if(j){if(refJobLeft(j)<=0)tallerCollect(ref.barCur,i);else{barSel=barSel===i?-1:i;tallerSel=j.id;}}else refMsg('Cupo libre: elige un ratón y toca "Entrenar".');return;}
  if(id==='rf:tspeed'){if(barSel>=0)tallerSpeed(barSel);return;}
- if(id==='rf:barsheet'){barSheet=true;return;}if(id==='rf:barsheetx'){barSheet=false;return;}
+ if(id==='rf:info'){tallerInfo=true;return;}if(id==='rf:infox'){tallerInfo=false;return;}if(id==='rf:barsheet'){barSheet=true;return;}if(id==='rf:barsheetx'){barSheet=false;return;}
  if(id==='rf:barup')return tallerBarUp();if(id==='rf:buybar')return tallerBuyBar();
  if(id.startsWith('rf:bar:')){ref.barCur=Math.min(ref.bars.length-1,+id.slice(7));barSel=-1;refSave();return;}
  if(id==='rf:tprev'||id==='rf:tnext'){const i=REF_MICE.findIndex(m=>m.id===tallerSel),n=REF_MICE.length;tallerSel=REF_MICE[(i+(id==='rf:tnext'?1:n-1))%n].id;}}
@@ -2561,11 +2565,11 @@ function slotPos(i){return{x:14+i*62+29,y:124};}
 function drawTaller(){
  const B=refBar();
  // cupos de entrenamiento
- rPanel(8,100,464,62,{});
+ rPanel(8,96,464,70,{});
  for(let i=0;i<REF_MAX_SLOTS;i++){const x=14+i*62,y=106,p=slotPos(i),open=i<B.own,buy=i===B.own,j=open?B.jobs[i]:null;
   if(open){const rd=j&&refJobLeft(j)<=0;rPanel(x,y,58,50,{fill:rd?'rgba(120,90,10,.9)':j?'rgba(6,112,90,.55)':'rgba(18,8,34,.9)',stroke:rd?'#ffd166':barSel===i?'#c39bff':j?'#06d6a0':'#4a3270',lw:rd?3:1.6,r:9});
    if(j){ctx.globalAlpha=rd?1:.8;drawMouse(j.id,p.x,p.y+2,28,{still:!rd,v:refBestVar(j.id)||'normal'});ctx.globalAlpha=1;if(rd)txt('❗ Recoger',p.x,y+46,'900 8.5px Quicksand,sans-serif','#ffe38f');else{ctx.fillStyle='rgba(0,0,0,.6)';rr(x+5,y+40,48,6,3);ctx.fill();ctx.fillStyle='#8fe9c9';rr(x+5,y+40,Math.max(3,48*(1-refJobLeft(j)/j.dur)),6,3);ctx.fill();}}
-   else{txt('libre',p.x,y+30,'700 9.5px Quicksand,sans-serif','#7d6a96');}}
+   else{txt('vacío',p.x,y+24,'800 11px Quicksand,sans-serif','#9d88b8');txt('entrena',p.x,y+38,'700 9.5px Quicksand,sans-serif','#7d6a96');}}
   else if(buy){const c=balSlotCost(B.own),ok=refCan(c);rPanel(x,y,58,50,{fill:'rgba(18,8,34,.6)',stroke:'#ffd166',lw:1.6,r:9});txt('🔒 +cupo',p.x,y+17,'900 9px Quicksand,sans-serif','#ffd166');{const parts=refCostText(c).split(' · ');txt(parts.slice(0,2).join(' '),p.x,y+30,'700 8px Quicksand,sans-serif',ok?'#8fe9c9':'#ff9eae');if(parts[2])txt(parts[2],p.x,y+41,'700 8px Quicksand,sans-serif',ok?'#8fe9c9':'#ff9eae');}}
   else rPanel(x,y,58,50,{fill:'rgba(10,5,18,.6)',stroke:'#2a2040',r:9});
   if(open||buy)rHit(x,y,58,50,'rf:slot:'+i);}
@@ -2593,7 +2597,7 @@ function drawTaller(){
   txt('En batalla cuesta '+b.cost+' 🧀',300,368,'700 10.5px Quicksand,sans-serif','#ffe38f');
   const lvPct=(lv-1)/(REF_MAXL-1);ctx.fillStyle='rgba(0,0,0,.5)';rr(190,376,200,7,3);ctx.fill();ctx.fillStyle='#06d6a0';rr(190,376,Math.max(4,200*lvPct),7,3);ctx.fill();}
  rWrap(m.legend,240,412,440,15,'600 11.5px Quicksand,sans-serif','#fff','center',3);
- if(un)rWrap('⭐ Élite: '+m.perk.elite+'  ·  👑 Real: '+m.perk.real,240,462,440,12,'700 10px Quicksand,sans-serif','#cfe9ff','center',2);
+ if(un)rBtn(120,440,240,26,'📖 ¿Qué hace cada versión?','rf:info',{fs:12,r:10,col:'#7fdcff'});
  if(!un){txt('Supera niveles en la pestaña Defensa para conseguir este ratón.',240,520,'700 12px Quicksand,sans-serif','#cdb6ea');}
  else{
   // ---- acción principal: cambia según el estado ----
@@ -2604,7 +2608,7 @@ function drawTaller(){
   else if(job){label='💪 Entrenando a Nv '+job.job.to;off=true;sub='faltan '+refFmtTime(refJobLeft(job.job)/1000);note='Toca el cupo de arriba para acelerarlo con ✨.';}
   else if(lv>=REF_MAXL){label='Nivel máximo';off=true;note='Ya está al nivel máximo.';}
   else if(lv>=refTrainCap()){label='Sube el cuartel a Nv '+lv;off=true;note='Tu cuartel (Nv '+refMaxBarLv()+') solo permite entrenar hasta el nivel '+refTrainCap()+'. Súbelo con el botón 🏰.';}
-  else{const L=lv+1;cost=refTrainCost(id,L);need=cost;label='Entrenar a Nv '+L;sub='tarda '+refFmtTime(balTrainMs(L,B.lv)/1000)+' · usa 1 cupo';off=refFreeSlot()<0||!refCan(cost)||!!refOverCap(cost);note=refFreeSlot()<0?'Todos los cupos están ocupados. Espera, acelera o compra otro cupo.':refOverCap(cost)?'Tu almacén no alcanza para este costo: sube el ayuntamiento.':refMissingText(cost);if(refFreeSlot()<0)need=null;}
+  else{const L=lv+1;cost=refTrainCost(id,L);need=cost;label='Entrenar a Nv '+L;sub='tarda '+refFmtTime(balTrainMs(L,B.lv)/1000)+' · usa 1 cupo';off=refFreeSlot()<0||!refCan(cost)||!!refOverCap(cost);note=refFreeSlot()<0?'Todos los cupos están ocupados. Espera, acelera o compra otro cupo.':refOverCap(cost)?'Tu almacén no alcanza para este costo: sube la granja.':refMissingText(cost);if(refFreeSlot()<0)need=null;}
   if(cost)rCostRow(240,478,cost,{cw:68,gap:5});
   rBtn(60,516,360,46,label,act,{off,note,need,fs:15,sub,subCol:'#8fe9c9',col:off?'#42355a':'#06d6a0',fill:'#0a6b55',fill2:'#06432f'});
   // ---- secundarias ----
@@ -2619,7 +2623,19 @@ function drawTaller(){
   rBtn(250,638,212,40,'⚡ Acelerar','rf:tspeed',{fs:12.5,col:'#c39bff',sub:sp?'quita '+refFmtTime(sp.cut/1000)+' · cuesta '+sp.cost+' ✨':'',subCol:'#d9b8ff',off:!sp||!refCan({esencia:sp.cost}),need:sp?{esencia:sp.cost}:null,note:'Necesitas ✨ esencia (Corredor 3D).'});}
  else if(refToast){const a=Math.min(1,refToast.life/30);ctx.globalAlpha=a;rPanel(12,634,456,48,{fill:'rgba(12,5,22,.95)',stroke:refToast.col});rWrap(refToast.t,240,654,436,15,'700 12px Quicksand,sans-serif',refToast.col,'center',2);ctx.globalAlpha=1;}
  else txt('Cada minijuego da un material distinto: toca un recurso arriba y te llevo a jugarlo.',240,672,'600 10.5px Quicksand,sans-serif','#b79cd6');
- if(barSheet)drawBarSheet();}
+ if(barSheet)drawBarSheet();if(tallerInfo)drawTallerInfo();}
+function drawTallerInfo(){const id=tallerSel,m=REF_MOUSE[id],lv=refTrainLv(id);
+ rHit(0,0,W,H,'rf:none',20);ctx.fillStyle='rgba(5,2,12,.88)';ctx.fillRect(0,0,W,H);
+ rPanel(8,90,464,560,{fill:'rgba(22,10,40,.99)',stroke:'#7fdcff',lw:2.5,r:18});rBtn(424,96,40,30,'✕','rf:infox',{fs:13,r:10,p:21});
+ txt(m.n+' · versiones',220,118,'900 16px Quicksand,sans-serif','#fff');rWrap(m.legend,240,142,420,15,'600 12px Quicksand,sans-serif','#e9ddf7','center',3);
+ REF_VARS.forEach((v,i)=>{const y=196+i*118,st=refUnitStats(id,v,lv);rPanel(16,y,448,108,{fill:'rgba(40,20,70,.9)',stroke:REF_VAR[v].col,lw:2});
+  ctx.save();drawMouse(id,64,y+58,64,{v,still:false,t:tick/60});ctx.restore();
+  txt((REF_VAR[v].ico+' '+REF_VAR[v].n).trim(),270,y+22,'900 15px Quicksand,sans-serif',REF_VAR[v].col);
+  txt('❤ '+st.hp+(st.dmg?'   ⚔ '+st.dmg:'')+'   🧀 '+st.cost,270,y+42,'800 13px Quicksand,sans-serif','#fff');
+  if(id==='recolector'){txt('Produce '+st.amount+' 🧀 cada '+Math.round(st.rate)+' s',270,y+62,'700 12px Quicksand,sans-serif','#ffe38f');}
+  else txt('Ataca cada '+(st.rate?st.rate.toFixed(1):'-')+' s',270,y+62,'700 12px Quicksand,sans-serif','#ffe38f');
+  rWrap(v==='normal'?'La versión básica. Se consigue reclutando.':v==='elite'?'Élite: '+m.perk.elite:'Real: '+m.perk.real,270,y+82,330,13,'700 11px Quicksand,sans-serif','#cfe9ff','center',2);});
+ rWrap('Reclutar crea un ratón NORMAL (con poca suerte sale Élite o Real). Fusionar 3 iguales da 1 de la versión siguiente. En batalla cada copia da 3 puestos y se usan primero las mejores. Entrenar sube el nivel: más vida y daño a todas las versiones.',240,556,430,14,'600 11px Quicksand,sans-serif','#b79cd6','center',5);}
 function drawBarSheet(){const B=refBar(),L=B.lv;
  rHit(0,0,W,H,'rf:none',20);ctx.fillStyle='rgba(5,2,12,.84)';ctx.fillRect(0,0,W,H);
  rPanel(8,120,464,470,{fill:'rgba(22,10,40,.99)',stroke:'#ffd166',lw:2.5,r:18});rBtn(424,126,40,30,'✕','rf:barsheetx',{fs:13,r:10,p:21});
@@ -2627,7 +2643,7 @@ function drawBarSheet(){const B=refBar(),L=B.lv;
  if(ref.bars.length>1)ref.bars.forEach((b,i)=>rBtn(20+i*58,130,54,22,'🏰 '+(i+1),'rf:bar:'+i,{fs:10.5,r:8,sel:i===ref.barCur,p:21}));
  rWrap('Cada nivel: entrenamientos 2,5% más rápidos y permite entrenar a tus ratones un nivel más. Nivel de entrenamiento máximo ahora: '+refTrainCap()+'.',240,180,420,15,'600 11px Quicksand,sans-serif','#e9ddf7','center',3);
  const c=L<REF_MAXL?balBarLvCost(L):{};rPanel(16,226,448,96,{fill:'rgba(40,20,70,.9)',stroke:'#ffd166'});txt('Subir el cuartel',130,246,'900 12px Quicksand,sans-serif','#fff');
- if(L<REF_MAXL)rCostRow(166,256,c,{cw:68,gap:4});rBtn(330,268,126,40,L>=REF_MAXL?'Máximo':'⬆ Nv '+(L+1),'rf:barup',{fs:13,p:21,off:L>=REF_MAXL||!refCan(c)||!!refOverCap(c),col:'#ffd166',need:L<REF_MAXL?c:null,note:L>=REF_MAXL?'Ya está al máximo.':refOverCap(c)?'Tu almacén no alcanza: sube el ayuntamiento.':refMissingText(c)});
+ if(L<REF_MAXL)rCostRow(166,256,c,{cw:68,gap:4});rBtn(330,268,126,40,L>=REF_MAXL?'Máximo':'⬆ Nv '+(L+1),'rf:barup',{fs:13,p:21,off:L>=REF_MAXL||!refCan(c)||!!refOverCap(c),col:'#ffd166',need:L<REF_MAXL?c:null,note:L>=REF_MAXL?'Ya está al máximo.':refOverCap(c)?'Tu almacén no alcanza: sube la granja.':refMissingText(c)});
  const n=ref.bars.length,bc=n<REF_MAX_BAR?balBarCost(n):{};rPanel(16,340,448,120,{fill:'rgba(40,20,70,.9)',stroke:'#c39bff'});txt('🏰 Otro cuartel ('+n+'/'+REF_MAX_BAR+')',130,360,'900 12px Quicksand,sans-serif','#fff');
  txt('Más cupos para entrenar a la vez. ¡Mucho más caro!',240,376,'600 10px Quicksand,sans-serif','#cdb6ea');if(n<REF_MAX_BAR)rCostRow(240,386,bc,{cw:72,gap:4});
  rBtn(130,426,220,28,n>=REF_MAX_BAR?'Máximo':'Comprar cuartel','rf:buybar',{fs:12.5,p:21,col:'#c39bff',off:n>=REF_MAX_BAR||!refCan(bc)||!!refOverCap(bc),need:n<REF_MAX_BAR?bc:null,note:n>=REF_MAX_BAR?'Ya tienes el máximo.':refOverCap(bc)?'Tu almacén no alcanza.':refMissingText(bc)});
@@ -2677,7 +2693,7 @@ function defStart(){
  ref.deck=def.deck.slice();const L=def.lv,D=refLevelDef(L),si=defStakeInfo();
  if(si.tier>0){if((ref.res[si.res]||0)<si.amt){refMsg('No te alcanza para esa apuesta: necesitas '+si.amt+' '+refRes(si.res)+'.','#ff9eae');return;}refSpend({[si.res]:si.amt},'Apuesta en la Defensa (nivel '+L+')');}
  refSave();
- const cards=def.deck.map(id=>{const v=refBestVar(id)||'normal',st=refUnitStats(id,v,refTrainLv(id));return{id,v,st,cd:id==='explosivo'?8:0,cdMax:st.cd,cap:refFieldCap(id)};});
+ const cards=def.deck.map(id=>{const v=refBestVar(id)||'normal',st=refUnitStats(id,v,refTrainLv(id));return{id,v,st,cd:id==='explosivo'?8:0,cdMax:st.cd,cap:btCardCap(id)};});
  // calendario de oleadas
  const waveStart=[],spawn=[];let t0=D.prep;
  const poolOf=(w)=>{const size=L<=9?Math.min(BG.rows,2+Math.ceil(L/3)+w):BG.rows;return [0,1,2,3,4,5].sort(()=>Math.random()-.5).slice(0,size);};
@@ -2700,13 +2716,18 @@ function defStart(){
 function btSelectCard(i){if(!bt||bt.phase==='win'||bt.phase==='lose')return;bt.shovel=false;bt.sel=bt.sel===i?null:i;}
 function btHasCol(r){return bt.units.some(u=>u.id==='recolector'&&u.row===r);}
 function btCollect(pid){if(!bt)return;const i=bt.pellets.findIndex(p=>p.id===pid);if(i<0)return;const p=bt.pellets[i];if(!p.own&&!btHasCol(p.row)){btNote('🔒 Ese queso cayó en una fila sin Recolector: solo se recoge en filas que tengan uno.');return;}bt.pellets.splice(i,1);bt.cheese+=p.val;fxFly(p.x,p.y,60,70,'🧀',0);fxText(p.x,p.y-10,'+'+p.val,'#ffe38f');}
+// Cada copia del Cuartel da 3 puestos de SU versión (Real > Élite > Normal). Se usan primero las mejores.
+function btCardCap(id){let n=0;REF_VARS.forEach(v=>n+=3*refOwned(id,v));return Math.min(12,Math.max(3,n));}
+function btPickVar(card){const used={};bt.units.forEach(u=>{if(u.id===card.id)used[u.v]=(used[u.v]||0)+1;});
+ const order=['real','elite','normal'];let pick='normal';for(const v of order){const sup=3*refOwned(card.id,v);if(sup>0&&(used[v]||0)<sup){pick=v;break;}}
+ if(pick!==card.v){card.v=pick;card.st=refUnitStats(card.id,pick,refTrainLv(card.id));card.cdMax=card.st.cd;}}
 function btCell(r,c){if(!bt||bt.paused||bt.phase==='win'||bt.phase==='lose')return;
  const u=bt.units.find(x=>x.row===r&&x.col===c);
  if(bt.shovel){if(u){bt.units.splice(bt.units.indexOf(u),1);const back=Math.floor(u.st.cost*.25);bt.cheese+=back;fxText(bgx(c)+BG.cw/2,bgy(r)+20,'+'+back+' 🧀','#ffe38f');fxSpark(bgx(c)+BG.cw/2,bgy(r)+30,8,['#bbb','#fff']);}return;}
  const card=bt.cards[bt.sel];if(!card){btNote('Primero elige una carta de abajo y luego toca una casilla.');return;}
  if(u){btNote('Esa casilla ya está ocupada.');return;}
  if(card.cd>0){btNote('Esa carta se está recargando.');return;}
- const placed=bt.units.filter(x=>x.id===card.id).length;if(placed>=card.cap){btNote('Ya tienes '+placed+' '+REF_MOUSE[card.id].n+' en el campo (máximo '+card.cap+'). Recluta otra copia en el Cuartel para más puestos.');return;}
+ const placed=bt.units.filter(x=>x.id===card.id).length;btPickVar(card);if(placed>=card.cap){btNote('Ya tienes '+placed+' '+REF_MOUSE[card.id].n+' en el campo (máximo '+card.cap+'). Recluta otra copia en el Cuartel para más puestos.');return;}
  if(bt.cheese<card.st.cost){btNote('Te falta queso: cuesta '+card.st.cost+' 🧀 y tienes '+Math.floor(bt.cheese)+'. ¡Recoge el queso de los Recolectores!');return;}
  bt.cheese-=card.st.cost;card.cd=card.cdMax;
  const nu={id:card.id,v:card.v,st:card.st,row:r,col:c,hp:card.st.hp,t:card.id==='recolector'?card.st.rate*.55:card.st.rate*.4,atk:0,hit:0,born:0,fuse:card.id==='explosivo'?card.st.fuse:0,ph:Math.random()*6};
@@ -2782,7 +2803,7 @@ function btEnd(win,surrender){const b=bt;if(!b||b.phase==='win'||b.phase==='lose
   fxConfetti(90);btBanner('¡VICTORIA!','','#ffd166');}
  else{ref.prog.losses++;const cons=Math.max(0,b.wave+1);if(cons){res.items={comida:cons};refAdd(res.items,'Consuelo de la Defensa');}
   const lost={};['comida','semillas','madera','tela'].forEach(k=>{const have=ref.res[k]||0,x=Math.min(balLossCap(L),Math.floor(have*balLossPct(L)));if(x>0)lost[k]=x;});
-  if(Object.keys(lost).length){refSpend(lost,'Ayuntamiento atacado (Defensa nivel '+L+')');res.lostItems=lost;}
+  if(Object.keys(lost).length){refSpend(lost,'Granja atacado (Defensa nivel '+L+')');res.lostItems=lost;}
   if(b.stake.tier>0)res.lost=b.stake.amt;res.xp=3+Math.min(10,Math.max(0,b.wave+1));refXp(res.xp,'defensa');}
  b.res=res;refSave();}
 
@@ -2800,7 +2821,7 @@ function drawDefSelect(){const L=def.lv,D=refLevelDef(L),locked=L>ref.prog.clear
  const g=REF_MICE.find(m=>m.unlock===L);txt(g&&L>ref.prog.cleared||L%5===0&&L>ref.prog.cleared?'🎁 Primera vez: desbloqueas y recibes un '+g.n:L%5===0&&L>ref.prog.cleared?'🎁 Premio de hito: un ratón '+(L%10===0?'Real 👑':'Élite ⭐')+' al azar':'Además puedes apostar recursos para ganar más.',240,428,'700 11px Quicksand,sans-serif',g&&L>ref.prog.cleared?'#8fe9c9':'#b79cd6');
  rBtn(60,462,360,52,'⚔ Preparar defensa','rf:dprep',{off:locked,note:'Supera primero el nivel '+(L-1)+'.',fs:17,col:'#06d6a0',fill:'#0a6b55',fill2:'#06432f'});
  rPanel(8,526,464,86,{});txt('CÓMO SE JUEGA',240,545,'900 11px Quicksand,sans-serif','#ffd166');
- ['1. Los Recolectores 🧺 dan queso 🧀: solo se recoge el de filas con uno.','2. Con el queso colocas defensores (cada copia = 3 puestos).','3. Aguanta TODAS las oleadas: ¡defiendes tus ayuntamientos!'].forEach((s,i)=>txt(s,240,563+i*16,'600 11px Quicksand,sans-serif','#e9ddf7'));
+ ['1. Los Recolectores 🧺 dan queso 🧀: solo se recoge el de filas con uno.','2. Con el queso colocas defensores (cada copia = 3 puestos).','3. Aguanta TODAS las oleadas: ¡defiendes tus haciendas!'].forEach((s,i)=>txt(s,240,563+i*16,'600 11px Quicksand,sans-serif','#e9ddf7'));
  txt('Ratones: '+refMouseCountText(),240,640,'700 10.5px Quicksand,sans-serif','#b79cd6');}
 
 function drawDefPrep(){const L=def.lv,D=refLevelDef(L),owned=REF_MICE.filter(m=>refOwnedTotal(m.id)>0),slots=refDeckSlots();
@@ -2892,7 +2913,7 @@ function drawBattleResult(){const b=bt,R=b.res;rHit(0,0,W,H,'rf:none',9);ctx.fil
  const ent=Object.entries(R.items);if(ent.length){ent.forEach(([k,v],i)=>{const x=240-(ent.length*70)/2+i*70+4;rPanel(x,y+4,64,46,{fill:'rgba(60,32,96,.9)',r:10});txt(refRes(k),x+32,y+26,'20px sans-serif','#fff');txt('+'+v,x+32,y+44,'900 13px Quicksand,sans-serif','#8fe9c9');});}else txt('—',240,y+30,'700 14px Quicksand,sans-serif','#7d6a96');
  y+=66;if(R.win&&R.payout)txt('🎲 Apuesta ganada: recuperas '+R.stake.amt+' y ganas '+(R.payout-R.stake.amt)+' '+refRes(R.stake.res)+' extra',240,y,'800 12px Quicksand,sans-serif','#ffe38f');
  else if(!R.win&&R.lost)txt('🎲 Perdiste tu apuesta de '+R.lost+' '+refRes(R.stake.res),240,y,'800 12px Quicksand,sans-serif','#ff9eae');else txt(R.win?'Sin apuesta esta vez. ¡Arriésgate en el próximo!':'No habías apostado nada: no perdiste recursos.',240,y,'700 11.5px Quicksand,sans-serif','#b79cd6');
- if(R.lostItems){y+=20;txt('🏠 Un enemigo llegó a tu ayuntamiento: perdiste '+refCostText(R.lostItems),240,y,'800 11px Quicksand,sans-serif','#ff9eae');}
+ if(R.lostItems){y+=20;txt('🏠 Un enemigo llegó a tu granja: perdiste '+refCostText(R.lostItems),240,y,'800 11px Quicksand,sans-serif','#ff9eae');}
  if(R.xp){y+=20;txt('⭐ +'+R.xp+' XP de jugador'+(R.throttled?'  ·  ⏳ hoy ya recogiste mucho: rinde menos':''),240,y,'800 11px Quicksand,sans-serif','#ffe38f');}
  if(R.gift2){y+=20;txt('🎁 Premio de hito: 1 '+REF_MOUSE[R.gift2.id].n+' '+REF_VAR[R.gift2.v].n+' '+REF_VAR[R.gift2.v].ico,240,y,'800 11px Quicksand,sans-serif','#8fe9c9');}
  if(R.gift){y+=30;const m=REF_MOUSE[R.gift];rPanel(60,y-18,360,64,{fill:'rgba(6,112,90,.6)',stroke:'#06d6a0'});drawMouse(R.gift,100,y+16,40,{still:false});txt('¡Nuevo ratón desbloqueado!',270,y+4,'900 12px Quicksand,sans-serif','#8fe9c9');txt('Recibes 1 '+m.n+' gratis',270,y+24,'800 12px Quicksand,sans-serif','#fff');}
@@ -2915,7 +2936,7 @@ function refTreeStartCheese(){return Math.min(60,10*Math.floor(treeFills()/2));}
 function treeDay(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 function treeStreakMult(){return 1+.1*Math.min(5,Math.max(0,(ref.tree.streak||1)-1));}
 async function treeSync(force){if(!(typeof SB!=='undefined'&&SB.on())||SB.dev()||treeRemote.busy)return;if(!force&&Date.now()-treeRemote.at<20000)return;treeRemote.busy=true;treeRemote.at=Date.now();
- try{if(ref.tree.pending>0&&profile){const amt=Math.floor(ref.tree.pending);const out=await SB.req('POST','rpc/tree_contribute',{p_profile:profile.id,p_name:String(profile.nickname||'Jugador').slice(0,18),p_amount:amt});ref.tree.pending=Math.max(0,ref.tree.pending-amt);refSave();if(typeof out==='number')treeRemote.total=out;}
+ try{if(ref.tree.pending>0&&profile){const amt=Math.floor(ref.tree.pending);const out=await SB.req('POST','rpc/tree_contribute',{p_profile:profile.id,p_name:String(profile.nickname||'Jugador').slice(0,18),p_amount:amt});ref.tree.pending=Math.max(0,ref.tree.pending-amt);ref.tree.sent=(ref.tree.sent||0)+amt;refSave();if(typeof out==='number')treeRemote.total=out;}
   try{const ac=await SB.req('GET','tree_active?select=n');if(ac&&ac[0])treeRemote.active=Number(ac[0].n)||0;}catch(e){}
   const rows=await SB.req('GET','world_tree?select=total&id=eq.1');if(rows&&rows[0]){treeRemote.total=Number(rows[0].total)||0;treeRemote.ok=true;ref.tree.seen=Math.max(ref.tree.seen||0,treeRemote.total);treeRemote.err='';}else{treeRemote.ok=false;treeRemote.err='El árbol compartido aún no está creado (falta el SQL).';}}
  catch(e){treeRemote.ok=false;treeRemote.err='Sin conexión al árbol compartido: usando tu árbol local.';}
@@ -2973,9 +2994,9 @@ function drawTree(){
 let refTab='home',refHelpOpen=null;
 const REF_HELP={
  home:{t:'Bienvenida al Refugio',b:'Aquí se junta todo: los minijuegos te dan materiales, la Granja produce más, el Cuartel entrena a tus ratoncitos y la Defensa pone a prueba a tu ejército. Toca los números de arriba para ver para qué sirve cada recurso y ir directo al minijuego que lo da.'},
- farm:{t:'Tu Granja',b:'1) Toca el pozo para sacar agua. 2) Elige una semilla abajo. 3) Toca una parcela vacía para sembrar. 4) Cuando brille y tenga ❗, tócala para cosechar. Las parcelas nuevas se compran. Toca el ayuntamiento para mejorar la producción de cada material. Todo crece aunque cierres el juego.'},
+ farm:{t:'Tu Granja',b:'1) Toca el pozo para sacar agua. 2) Elige una semilla abajo. 3) Toca una parcela vacía para sembrar. 4) Cuando brille y tenga ❗, tócala para cosechar. Las parcelas nuevas se compran. Toca la granja para mejorar la producción de cada material. Todo crece aunque cierres el juego.'},
  craft:{t:'Cuartel',b:'Cada tarjeta es un tipo de ratón. RECLUTAR te da una copia (cada copia = 3 puestos en el campo de la Defensa). ENTRENAR sube su nivel con un temporizador: usa un cupo del cuartel, y al terminar lo recoges. FUSIONAR junta 3 iguales en 1 de rareza mayor. Si te falta algo, toca el botón para ir al minijuego que lo da.'},
- defense:{t:'Defensa',b:'Los Recolectores sueltan queso 🧀: tócalo para guardarlo (solo se recoge el de las filas que tengan un Recolector). Con él compras defensores. Cada fila tiene una ratonera de emergencia. Tus ayuntamientos están en juego: si pierdes, pierdes recursos. Puedes apostar antes de empezar para ganar más.'},
+ defense:{t:'Defensa',b:'Los Recolectores sueltan queso 🧀: tócalo para guardarlo (solo se recoge el de las filas que tengan un Recolector). Con él compras defensores. Cada fila tiene una ratonera de emergencia. Tus haciendas están en juego: si pierdes, pierdes recursos. Puedes apostar antes de empezar para ganar más.'},
  tree:{t:'Árbol del Mundo',b:'Riega el árbol con tus recursos: siempre recibes un poco de vuelta, aunque nadie más aporte. Cuando la barra se llena, se enciende otra de otro color (x2, x3…) y las bendiciones y cofres mejoran para todos. ¡Entre todos crece más rápido!'},
  res:{t:'Recursos',b:'Cada minijuego entrega un recurso principal. Míralos aquí: qué hace cada uno y dónde se consigue. Toca "Conseguir" para ir directo a jugarlo.'}};
 function refOpenTab(t){refTab=t;refTip=null;refFx.length=0;farmSel=-1;farmSheet=false;barSheet=false;barSel=-1;if(t==='defense'&&!(bt&&def.stage==='battle'&&bt.phase!=='win'&&bt.phase!=='lose'&&!bt.res))defOpen();if(t==='tree')treeSync(true);
@@ -3006,9 +3027,9 @@ function drawHomeTile(x,y,w,h,ico,title,sub,status,id,o){o=o||{};const lock=o.lo
  if(o.alert)txt('❗',x+w-16,y+22,'20px sans-serif','#fff');}
 function drawHome(){
  const rc=refReadyCount(),own=REF_MICE.reduce((n,m)=>n+refOwnedTotal(m.id),0),tl=treeFills(),busy=refBarReady();
- drawHomeTile(8,104,230,124,'🌾','Granja','Siembra, cosecha y mejora',rc?rc+' parcela(s) lista(s)':refGrowingCount()?refGrowingCount()+' creciendo':'Ayuntamiento Nv '+refMaxHall(),'rf:tab:farm',{alert:rc>0,col:'#4caf6e'});
+ drawHomeTile(8,104,230,124,'🌾','Granja','Siembra, cosecha y mejora',rc?rc+' parcela(s) lista(s)':refGrowingCount()?refGrowingCount()+' creciendo':'Granja Nv '+refMaxHall(),'rf:tab:farm',{alert:rc>0,col:'#4caf6e'});
  drawHomeTile(242,104,230,124,'🏰','Cuartel','Recluta, entrena y fusiona',busy?busy+' ratón(es) listo(s)':own+' ratones · '+REF_MICE.filter(m=>refMouseUnlocked(m.id)).length+'/'+REF_MICE.length+' tipos','rf:tab:craft',{alert:busy>0,col:'#e0a53a'});
- drawHomeTile(8,236,230,124,'🛡️','Defensa','Defiende tus ayuntamientos','Nivel '+(ref.prog.cleared+1)+' · '+ref.prog.wins+' victorias','rf:tab:defense',{col:'#ff5d8f'});
+ drawHomeTile(8,236,230,124,'🛡️','Defensa','Defiende tus haciendas','Nivel '+(ref.prog.cleared+1)+' · '+ref.prog.wins+' victorias','rf:tab:defense',{col:'#ff5d8f'});
  drawHomeTile(242,236,230,124,'🌳','Árbol del Mundo','Entre todos lo hacen crecer y todos ganan','Barra x'+(tl+1),'rf:tab:tree',{col:'#06d6a0'});
  drawHomeTile(8,368,230,124,'🏪','Mercado','Intercambios entre jugadores','🔒 Próximamente',null,{lock:true,badge:'rgba(255,255,255,.05)',bcol:'#3d3250'});
  drawHomeTile(242,368,230,124,'🎒','Recursos','Qué es cada recurso y de dónde sale','Toca para ver','rf:tab:res',{col:'#4dd0e1'});
@@ -3016,7 +3037,7 @@ function drawHome(){
  ctx.fillStyle='rgba(0,0,0,.55)';rr(180,512,280,12,6);ctx.fill();ctx.fillStyle='#ffd166';rr(180,512,Math.max(6,280*P.into/P.need),12,6);ctx.fill();txt(P.into+' / '+P.need+' XP',320,522,'800 9px Quicksand,sans-serif','#07050e');
  txt('Ganas XP al jugar, cosechar, entrenar y defender. Más nivel = más espacios en tu mazo.',240,545,'600 9.5px Quicksand,sans-serif','#b79cd6');
  rPanel(8,560,464,74,{});txt('¿CÓMO SE JUEGA TODO ESTO?',240,578,'900 12px Quicksand,sans-serif','#ffd166');
- ['1. Juega minijuegos: cada uno da un material distinto.','2. Mejora tu Granja y tu Cuartel; riega el Árbol.','3. Defiende tus ayuntamientos y arriesga recursos.'].forEach((s,i)=>txt(s,240,596+i*14,'600 11px Quicksand,sans-serif','#e9ddf7'));
+ ['1. Juega minijuegos: cada uno da un material distinto.','2. Mejora tu Granja y tu Cuartel; riega el Árbol.','3. Defiende tus haciendas y arriesga recursos.'].forEach((s,i)=>txt(s,240,596+i*14,'600 11px Quicksand,sans-serif','#e9ddf7'));
  rBtn(130,642,220,38,'← Volver al menú','rf:back',{fs:13});
  if(refToast){const a=Math.min(1,refToast.life/30);ctx.globalAlpha=a;rPanel(12,690,456,40,{fill:'rgba(12,5,22,.96)',stroke:refToast.col});rWrap(refToast.t,240,707,436,14,'700 11.5px Quicksand,sans-serif',refToast.col,'center',2);ctx.globalAlpha=1;}}
 function drawResTab(){
@@ -3024,7 +3045,8 @@ function drawResTab(){
   rPanel(8,y,464,70,{});txt(d.ico,36,y+42,'30px sans-serif','#fff');txt(d.n,100,y+22,'900 14px Quicksand,sans-serif','#fff');txt((ref.res[r]||0)+' / '+refCap(r),446,y+26,'900 17px Quicksand,sans-serif','#ffe38f','right');
   rWrap(d.use,100,y+38,270,12,'600 10px Quicksand,sans-serif','#e9ddf7','left',2);txt('Se consigue: '+d.from,100,y+62,'700 9px Quicksand,sans-serif','#8fe9c9','left');
   rBtn(378,y+38,88,26,'🎮 Conseguir','rf:want:'+r,{fs:10.5,r:10,col:'#06d6a0'});});}
-function drawRefugio(){
+function drawRefugio(){FONT_MIN=(refTab==='defense'&&def.stage==='battle')?10:11.5;try{drawRefugio0();}finally{FONT_MIN=0;}}
+function drawRefugio0(){
  refHits=[];refNotes=[];drawSky();drawFog(.12);
  const inBattle=refTab==='defense'&&def.stage==='battle'&&bt;
  if(inBattle)drawBattle();

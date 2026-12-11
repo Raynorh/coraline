@@ -17,7 +17,7 @@ function rSpawn(x){const d=dIdx(),r=Math.random(),n=1+Math.floor(rDist/500);
  if(Math.random()<.55){const ar=Math.random()<.5;for(let i=0;i<4;i++)rIt.push({t:'b',x:x+160+i*34,y:ar?Math.sin(i/3*Math.PI)*70+16:16});}
  if(Math.random()<.06&&rHearts<rHMax)rIt.push({t:'h',x:x+90,y:50});}
 function rUpdate(){if(state!=='play'||mode!=='runner')return;fixedSteps(rStep);}
-function rStep(){const d=dIdx(),v0=R_V0[d],sp=(v0+Math.min(6.5,rDist/260))*rSlow;rSlow=Math.min(1,rSlow+.01);rSpeed=sp;
+function rStep(){const d=dIdx(),v0=R_V0[d],sp=(5.4+([11,13,15,16.5][d]-5.4)*Math.min(1,rDist/2600))*rSlow;rSlow=Math.min(1,rSlow+.01);rSpeed=sp;
  rDist+=sp*.05;if(rInv>0)rInv--;if(rShake>0)rShake--;if(rFlash>0)rFlash--;rAnim+=sp*.045;rGround=(rGround+sp)%48;
  const J=rKeys.j||rTouch.j,D=rKeys.d||rTouch.d;
  if(J&&!rJumpHeld&&rY<=0){rVy=14.6;SFX.bounce();}rJumpHeld=!!J;

@@ -1,7 +1,7 @@
 /* ================= REFUGIO v2.1 — CUARTEL (reclutar, entrenar con temporizador y fusionar ratoncitos) =================
    Misma lógica que la Granja: el cuartel tiene nivel y "cupos" (como las parcelas). Entrenar = sembrar: pagas, pasa el tiempo y
    recoges. Una sola tarjeta por ratón con un botón principal que cambia (Reclutar / Entrenar / Recoger). */
-let tallerSel='recolector',tallerFlash=0,barSheet=false,barSel=-1;
+let tallerSel='recolector',tallerFlash=0,barSheet=false,barSel=-1,tallerInfo=false;
 function refTrainCap(){return Math.min(REF_MAXL,refMaxBarLv()+1);}
 function refCraftCost(id){const c={},mul=balCraftMul(Math.max(0,refCopiesW(id)-1));Object.entries(REF_MOUSE[id].craft).forEach(([k,v])=>c[k]=Math.ceil(v*mul));return c;}
 function refJobOf(id){for(let b=0;b<ref.bars.length;b++){const j=ref.bars[b].jobs;for(let i=0;i<ref.bars[b].own;i++)if(j[i]&&j[i].id===id)return{b,i,job:j[i]};}return null;}
@@ -28,7 +28,7 @@ function tallerTrain(id){const lv=refTrainLv(id),m=REF_MOUSE[id];
  if(refJobOf(id)){refMsg('Este ratón ya se está entrenando.','#ffd7a0');return;}
  if(lv>=REF_MAXL){refMsg('Ya está al nivel máximo.');return;}if(lv>=refTrainCap()){refMsg('Tu cuartel necesita nivel '+lv+' para entrenar más a este ratón.','#ffd7a0');return;}
  const slot=refFreeSlot();if(slot<0){refMsg('Todos los cupos del cuartel están ocupados. Espera, acelera o compra otro cupo.','#ffd7a0');return;}
- const L=lv+1,c=refTrainCost(id,L);if(refOverCap(c)){refMsg('Tu almacén no alcanza para este costo: sube el ayuntamiento o el cuartel.','#ff9eae');return;}
+ const L=lv+1,c=refTrainCost(id,L);if(refOverCap(c)){refMsg('Tu almacén no alcanza para este costo: sube la granja o el cuartel.','#ff9eae');return;}
  if(!refCan(c)){refMsg(refMissingText(c),'#ff9eae');const mm=refMissing(c)[0];if(mm)refGoRes=mm.res;return;}
  refSpend(c,'Entrenar '+m.n+' a Nv '+L);refBar().jobs[slot]={id,to:L,t0:Date.now(),dur:balTrainMs(L,refBar().lv)};refSave();
  const sx=slotPos(slot);fxRing(sx.x,sx.y,'#06d6a0',40);fxSpark(sx.x,sx.y,14,['#06d6a0','#fff']);fxText(sx.x,sx.y+40,'💪 ¡A entrenar!','#8fe9c9');refMsg(m.n+' entrena hasta Nv '+L+': tarda '+refFmtTime(balTrainMs(L,refBar().lv)/1000)+'. Puedes cerrar el juego.','#8fe9c9');}
@@ -37,12 +37,12 @@ function tallerCollect(b,i){const B=ref.bars[b],j=B.jobs[i];if(!j||refJobLeft(j)
  refMsg(m.n+' sube a nivel '+j.to+': +10% de vida y daño por nivel.','#8fe9c9');}
 function tallerSpeed(i){const j=refBar().jobs[i];if(!j)return;const cut=refSpeedUse(refJobLeft(j));if(!cut)return;j.t0-=cut;refSave();const p=slotPos(i);fxRing(p.x,p.y,'#c39bff',50);fxSpark(p.x,p.y,16,['#c39bff','#fff']);fxText(p.x,p.y+40,'⚡ -'+refFmtTime(cut/1000),'#d9b8ff',true);refMsg('¡Acelerado! Le quitaste '+refFmtTime(cut/1000)+'.','#d9b8ff');}
 function tallerBuySlot(){const B=refBar();if(B.own>=REF_MAX_SLOTS){refMsg('Este cuartel ya tiene todos sus cupos.');return;}const c=balSlotCost(B.own);
- if(refOverCap(c)){refMsg('Tu almacén no alcanza para este cupo: sube el ayuntamiento.','#ff9eae');return;}if(!refCan(c)){refMsg('Cupo nuevo: '+refCostText(c)+'. '+refMissingText(c),'#ff9eae');const mm=refMissing(c)[0];if(mm)refGoRes=mm.res;return;}
+ if(refOverCap(c)){refMsg('Tu almacén no alcanza para este cupo: sube la granja.','#ff9eae');return;}if(!refCan(c)){refMsg('Cupo nuevo: '+refCostText(c)+'. '+refMissingText(c),'#ff9eae');const mm=refMissing(c)[0];if(mm)refGoRes=mm.res;return;}
  refSpend(c,'Cupo de entrenamiento nº '+(B.own+1));const i=B.own;B.own++;refXp(4+B.own,'cupo');refSave();const p=slotPos(i);fxSpark(p.x,p.y,18,['#ffd166','#fff']);fxRing(p.x,p.y,'#ffd166',40);fxText(p.x,p.y+40,'¡Cupo nuevo!','#ffd166',true);refMsg('Compraste el cupo de entrenamiento nº '+B.own+'.','#ffd166');}
-function tallerBarUp(){const B=refBar(),L=B.lv;if(L>=REF_MAXL){refMsg('Tu cuartel ya está al máximo.');return;}const c=balBarLvCost(L);if(refOverCap(c)){refMsg('Tu almacén no alcanza para este costo: sube el ayuntamiento.','#ff9eae');return;}
+function tallerBarUp(){const B=refBar(),L=B.lv;if(L>=REF_MAXL){refMsg('Tu cuartel ya está al máximo.');return;}const c=balBarLvCost(L);if(refOverCap(c)){refMsg('Tu almacén no alcanza para este costo: sube la granja.','#ff9eae');return;}
  if(!refCan(c)){refMsg(refMissingText(c),'#ff9eae');const mm=refMissing(c)[0];if(mm)refGoRes=mm.res;return;}refSpend(c,'Cuartel Nv '+(L+1));B.lv++;refXp(6+L*2,'cuartel');refSave();fxConfetti(60);fxRing(240,230,'#ffd166',70);fxText(240,230,'¡Cuartel Nv '+B.lv+'!','#ffd166',true);
  say('Gato Negro','¡Cuartel nivel '+B.lv+'! Los entrenamientos son más rápidos y tus ratones pueden llegar a nivel '+refTrainCap()+'.',4200);}
-function tallerBuyBar(){const n=ref.bars.length;if(n>=REF_MAX_BAR){refMsg('Ya tienes el máximo de cuarteles.');return;}const c=balBarCost(n);if(refOverCap(c)){refMsg('Tu almacén no alcanza: sube el ayuntamiento y el cuartel.','#ff9eae');return;}
+function tallerBuyBar(){const n=ref.bars.length;if(n>=REF_MAX_BAR){refMsg('Ya tienes el máximo de cuarteles.');return;}const c=balBarCost(n);if(refOverCap(c)){refMsg('Tu almacén no alcanza: sube la granja y el cuartel.','#ff9eae');return;}
  if(!refCan(c)){refMsg(refMissingText(c),'#ff9eae');const mm=refMissing(c)[0];if(mm)refGoRes=mm.res;return;}refSpend(c,'Nuevo cuartel');ref.bars.push(refNewBar());ref.barCur=n;barSheet=false;barSel=-1;refXp(40,'cuartel');refSave();fxConfetti(80);say('Coraline','¡Nuevo cuartel! Más cupos para entrenar a tu ejército a la vez.',4000);}
 function tallerAction(id){
  if(id.startsWith('rf:tm:')){tallerSel=id.slice(6);return;}
@@ -52,7 +52,7 @@ function tallerAction(id){
  if(id==='rf:collect'){const j=refJobOf(tallerSel);if(j)tallerCollect(j.b,j.i);return;}
  if(id.startsWith('rf:slot:')){const i=+id.slice(8),B=refBar();if(i===B.own)return tallerBuySlot();const j=B.jobs[i];if(j){if(refJobLeft(j)<=0)tallerCollect(ref.barCur,i);else{barSel=barSel===i?-1:i;tallerSel=j.id;}}else refMsg('Cupo libre: elige un ratón y toca "Entrenar".');return;}
  if(id==='rf:tspeed'){if(barSel>=0)tallerSpeed(barSel);return;}
- if(id==='rf:barsheet'){barSheet=true;return;}if(id==='rf:barsheetx'){barSheet=false;return;}
+ if(id==='rf:info'){tallerInfo=true;return;}if(id==='rf:infox'){tallerInfo=false;return;}if(id==='rf:barsheet'){barSheet=true;return;}if(id==='rf:barsheetx'){barSheet=false;return;}
  if(id==='rf:barup')return tallerBarUp();if(id==='rf:buybar')return tallerBuyBar();
  if(id.startsWith('rf:bar:')){ref.barCur=Math.min(ref.bars.length-1,+id.slice(7));barSel=-1;refSave();return;}
  if(id==='rf:tprev'||id==='rf:tnext'){const i=REF_MICE.findIndex(m=>m.id===tallerSel),n=REF_MICE.length;tallerSel=REF_MICE[(i+(id==='rf:tnext'?1:n-1))%n].id;}}
@@ -60,11 +60,11 @@ function slotPos(i){return{x:14+i*62+29,y:124};}
 function drawTaller(){
  const B=refBar();
  // cupos de entrenamiento
- rPanel(8,100,464,62,{});
+ rPanel(8,96,464,70,{});
  for(let i=0;i<REF_MAX_SLOTS;i++){const x=14+i*62,y=106,p=slotPos(i),open=i<B.own,buy=i===B.own,j=open?B.jobs[i]:null;
   if(open){const rd=j&&refJobLeft(j)<=0;rPanel(x,y,58,50,{fill:rd?'rgba(120,90,10,.9)':j?'rgba(6,112,90,.55)':'rgba(18,8,34,.9)',stroke:rd?'#ffd166':barSel===i?'#c39bff':j?'#06d6a0':'#4a3270',lw:rd?3:1.6,r:9});
    if(j){ctx.globalAlpha=rd?1:.8;drawMouse(j.id,p.x,p.y+2,28,{still:!rd,v:refBestVar(j.id)||'normal'});ctx.globalAlpha=1;if(rd)txt('❗ Recoger',p.x,y+46,'900 8.5px Quicksand,sans-serif','#ffe38f');else{ctx.fillStyle='rgba(0,0,0,.6)';rr(x+5,y+40,48,6,3);ctx.fill();ctx.fillStyle='#8fe9c9';rr(x+5,y+40,Math.max(3,48*(1-refJobLeft(j)/j.dur)),6,3);ctx.fill();}}
-   else{txt('libre',p.x,y+30,'700 9.5px Quicksand,sans-serif','#7d6a96');}}
+   else{txt('vacío',p.x,y+24,'800 11px Quicksand,sans-serif','#9d88b8');txt('entrena',p.x,y+38,'700 9.5px Quicksand,sans-serif','#7d6a96');}}
   else if(buy){const c=balSlotCost(B.own),ok=refCan(c);rPanel(x,y,58,50,{fill:'rgba(18,8,34,.6)',stroke:'#ffd166',lw:1.6,r:9});txt('🔒 +cupo',p.x,y+17,'900 9px Quicksand,sans-serif','#ffd166');{const parts=refCostText(c).split(' · ');txt(parts.slice(0,2).join(' '),p.x,y+30,'700 8px Quicksand,sans-serif',ok?'#8fe9c9':'#ff9eae');if(parts[2])txt(parts[2],p.x,y+41,'700 8px Quicksand,sans-serif',ok?'#8fe9c9':'#ff9eae');}}
   else rPanel(x,y,58,50,{fill:'rgba(10,5,18,.6)',stroke:'#2a2040',r:9});
   if(open||buy)rHit(x,y,58,50,'rf:slot:'+i);}
@@ -92,7 +92,7 @@ function drawTaller(){
   txt('En batalla cuesta '+b.cost+' 🧀',300,368,'700 10.5px Quicksand,sans-serif','#ffe38f');
   const lvPct=(lv-1)/(REF_MAXL-1);ctx.fillStyle='rgba(0,0,0,.5)';rr(190,376,200,7,3);ctx.fill();ctx.fillStyle='#06d6a0';rr(190,376,Math.max(4,200*lvPct),7,3);ctx.fill();}
  rWrap(m.legend,240,412,440,15,'600 11.5px Quicksand,sans-serif','#fff','center',3);
- if(un)rWrap('⭐ Élite: '+m.perk.elite+'  ·  👑 Real: '+m.perk.real,240,462,440,12,'700 10px Quicksand,sans-serif','#cfe9ff','center',2);
+ if(un)rBtn(120,440,240,26,'📖 ¿Qué hace cada versión?','rf:info',{fs:12,r:10,col:'#7fdcff'});
  if(!un){txt('Supera niveles en la pestaña Defensa para conseguir este ratón.',240,520,'700 12px Quicksand,sans-serif','#cdb6ea');}
  else{
   // ---- acción principal: cambia según el estado ----
@@ -103,7 +103,7 @@ function drawTaller(){
   else if(job){label='💪 Entrenando a Nv '+job.job.to;off=true;sub='faltan '+refFmtTime(refJobLeft(job.job)/1000);note='Toca el cupo de arriba para acelerarlo con ✨.';}
   else if(lv>=REF_MAXL){label='Nivel máximo';off=true;note='Ya está al nivel máximo.';}
   else if(lv>=refTrainCap()){label='Sube el cuartel a Nv '+lv;off=true;note='Tu cuartel (Nv '+refMaxBarLv()+') solo permite entrenar hasta el nivel '+refTrainCap()+'. Súbelo con el botón 🏰.';}
-  else{const L=lv+1;cost=refTrainCost(id,L);need=cost;label='Entrenar a Nv '+L;sub='tarda '+refFmtTime(balTrainMs(L,B.lv)/1000)+' · usa 1 cupo';off=refFreeSlot()<0||!refCan(cost)||!!refOverCap(cost);note=refFreeSlot()<0?'Todos los cupos están ocupados. Espera, acelera o compra otro cupo.':refOverCap(cost)?'Tu almacén no alcanza para este costo: sube el ayuntamiento.':refMissingText(cost);if(refFreeSlot()<0)need=null;}
+  else{const L=lv+1;cost=refTrainCost(id,L);need=cost;label='Entrenar a Nv '+L;sub='tarda '+refFmtTime(balTrainMs(L,B.lv)/1000)+' · usa 1 cupo';off=refFreeSlot()<0||!refCan(cost)||!!refOverCap(cost);note=refFreeSlot()<0?'Todos los cupos están ocupados. Espera, acelera o compra otro cupo.':refOverCap(cost)?'Tu almacén no alcanza para este costo: sube la granja.':refMissingText(cost);if(refFreeSlot()<0)need=null;}
   if(cost)rCostRow(240,478,cost,{cw:68,gap:5});
   rBtn(60,516,360,46,label,act,{off,note,need,fs:15,sub,subCol:'#8fe9c9',col:off?'#42355a':'#06d6a0',fill:'#0a6b55',fill2:'#06432f'});
   // ---- secundarias ----
@@ -118,7 +118,19 @@ function drawTaller(){
   rBtn(250,638,212,40,'⚡ Acelerar','rf:tspeed',{fs:12.5,col:'#c39bff',sub:sp?'quita '+refFmtTime(sp.cut/1000)+' · cuesta '+sp.cost+' ✨':'',subCol:'#d9b8ff',off:!sp||!refCan({esencia:sp.cost}),need:sp?{esencia:sp.cost}:null,note:'Necesitas ✨ esencia (Corredor 3D).'});}
  else if(refToast){const a=Math.min(1,refToast.life/30);ctx.globalAlpha=a;rPanel(12,634,456,48,{fill:'rgba(12,5,22,.95)',stroke:refToast.col});rWrap(refToast.t,240,654,436,15,'700 12px Quicksand,sans-serif',refToast.col,'center',2);ctx.globalAlpha=1;}
  else txt('Cada minijuego da un material distinto: toca un recurso arriba y te llevo a jugarlo.',240,672,'600 10.5px Quicksand,sans-serif','#b79cd6');
- if(barSheet)drawBarSheet();}
+ if(barSheet)drawBarSheet();if(tallerInfo)drawTallerInfo();}
+function drawTallerInfo(){const id=tallerSel,m=REF_MOUSE[id],lv=refTrainLv(id);
+ rHit(0,0,W,H,'rf:none',20);ctx.fillStyle='rgba(5,2,12,.88)';ctx.fillRect(0,0,W,H);
+ rPanel(8,90,464,560,{fill:'rgba(22,10,40,.99)',stroke:'#7fdcff',lw:2.5,r:18});rBtn(424,96,40,30,'✕','rf:infox',{fs:13,r:10,p:21});
+ txt(m.n+' · versiones',220,118,'900 16px Quicksand,sans-serif','#fff');rWrap(m.legend,240,142,420,15,'600 12px Quicksand,sans-serif','#e9ddf7','center',3);
+ REF_VARS.forEach((v,i)=>{const y=196+i*118,st=refUnitStats(id,v,lv);rPanel(16,y,448,108,{fill:'rgba(40,20,70,.9)',stroke:REF_VAR[v].col,lw:2});
+  ctx.save();drawMouse(id,64,y+58,64,{v,still:false,t:tick/60});ctx.restore();
+  txt((REF_VAR[v].ico+' '+REF_VAR[v].n).trim(),270,y+22,'900 15px Quicksand,sans-serif',REF_VAR[v].col);
+  txt('❤ '+st.hp+(st.dmg?'   ⚔ '+st.dmg:'')+'   🧀 '+st.cost,270,y+42,'800 13px Quicksand,sans-serif','#fff');
+  if(id==='recolector'){txt('Produce '+st.amount+' 🧀 cada '+Math.round(st.rate)+' s',270,y+62,'700 12px Quicksand,sans-serif','#ffe38f');}
+  else txt('Ataca cada '+(st.rate?st.rate.toFixed(1):'-')+' s',270,y+62,'700 12px Quicksand,sans-serif','#ffe38f');
+  rWrap(v==='normal'?'La versión básica. Se consigue reclutando.':v==='elite'?'Élite: '+m.perk.elite:'Real: '+m.perk.real,270,y+82,330,13,'700 11px Quicksand,sans-serif','#cfe9ff','center',2);});
+ rWrap('Reclutar crea un ratón NORMAL (con poca suerte sale Élite o Real). Fusionar 3 iguales da 1 de la versión siguiente. En batalla cada copia da 3 puestos y se usan primero las mejores. Entrenar sube el nivel: más vida y daño a todas las versiones.',240,556,430,14,'600 11px Quicksand,sans-serif','#b79cd6','center',5);}
 function drawBarSheet(){const B=refBar(),L=B.lv;
  rHit(0,0,W,H,'rf:none',20);ctx.fillStyle='rgba(5,2,12,.84)';ctx.fillRect(0,0,W,H);
  rPanel(8,120,464,470,{fill:'rgba(22,10,40,.99)',stroke:'#ffd166',lw:2.5,r:18});rBtn(424,126,40,30,'✕','rf:barsheetx',{fs:13,r:10,p:21});
@@ -126,7 +138,7 @@ function drawBarSheet(){const B=refBar(),L=B.lv;
  if(ref.bars.length>1)ref.bars.forEach((b,i)=>rBtn(20+i*58,130,54,22,'🏰 '+(i+1),'rf:bar:'+i,{fs:10.5,r:8,sel:i===ref.barCur,p:21}));
  rWrap('Cada nivel: entrenamientos 2,5% más rápidos y permite entrenar a tus ratones un nivel más. Nivel de entrenamiento máximo ahora: '+refTrainCap()+'.',240,180,420,15,'600 11px Quicksand,sans-serif','#e9ddf7','center',3);
  const c=L<REF_MAXL?balBarLvCost(L):{};rPanel(16,226,448,96,{fill:'rgba(40,20,70,.9)',stroke:'#ffd166'});txt('Subir el cuartel',130,246,'900 12px Quicksand,sans-serif','#fff');
- if(L<REF_MAXL)rCostRow(166,256,c,{cw:68,gap:4});rBtn(330,268,126,40,L>=REF_MAXL?'Máximo':'⬆ Nv '+(L+1),'rf:barup',{fs:13,p:21,off:L>=REF_MAXL||!refCan(c)||!!refOverCap(c),col:'#ffd166',need:L<REF_MAXL?c:null,note:L>=REF_MAXL?'Ya está al máximo.':refOverCap(c)?'Tu almacén no alcanza: sube el ayuntamiento.':refMissingText(c)});
+ if(L<REF_MAXL)rCostRow(166,256,c,{cw:68,gap:4});rBtn(330,268,126,40,L>=REF_MAXL?'Máximo':'⬆ Nv '+(L+1),'rf:barup',{fs:13,p:21,off:L>=REF_MAXL||!refCan(c)||!!refOverCap(c),col:'#ffd166',need:L<REF_MAXL?c:null,note:L>=REF_MAXL?'Ya está al máximo.':refOverCap(c)?'Tu almacén no alcanza: sube la granja.':refMissingText(c)});
  const n=ref.bars.length,bc=n<REF_MAX_BAR?balBarCost(n):{};rPanel(16,340,448,120,{fill:'rgba(40,20,70,.9)',stroke:'#c39bff'});txt('🏰 Otro cuartel ('+n+'/'+REF_MAX_BAR+')',130,360,'900 12px Quicksand,sans-serif','#fff');
  txt('Más cupos para entrenar a la vez. ¡Mucho más caro!',240,376,'600 10px Quicksand,sans-serif','#cdb6ea');if(n<REF_MAX_BAR)rCostRow(240,386,bc,{cw:72,gap:4});
  rBtn(130,426,220,28,n>=REF_MAX_BAR?'Máximo':'Comprar cuartel','rf:buybar',{fs:12.5,p:21,col:'#c39bff',off:n>=REF_MAX_BAR||!refCan(bc)||!!refOverCap(bc),need:n<REF_MAX_BAR?bc:null,note:n>=REF_MAX_BAR?'Ya tienes el máximo.':refOverCap(bc)?'Tu almacén no alcanza.':refMissingText(bc)});

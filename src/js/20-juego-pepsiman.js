@@ -19,7 +19,7 @@ function pPattern(z){const rnd=Math.random,L=[-1,0,1],pick=()=>L[Math.floor(rnd(
  else{const l=pick();for(let i=0;i<6;i++)pIt.push({t:'b',lane:l,z:z+i*55,h:i===2||i===3?60:0});if(rnd()<.18+d*.04)pObs.push({t:'low',lane:l,z:z+3*55});}
  if(rnd()<.07&&pHearts<pHMax)pIt.push({t:'h',lane:pick(),z:z+240,h:20});}
 function pUpdate(){if(state!=='play'||mode!=='runner3d')return;fixedSteps(pStep);}
-function pStep(){const d=dIdx(),v0=P_V0[d],sp=(v0+Math.min(9,pDist/380))*pSlow;pSlow=Math.min(1,pSlow+.012);
+function pStep(){const d=dIdx(),v0=P_V0[d],sp=(6+([14,16,18,19][d]-6)*Math.min(1,pDist/3400))*pSlow;pSlow=Math.min(1,pSlow+.012);
  pDist+=sp*.045;if(pInv>0)pInv--;if(pShake>0)pShake--;pAnim+=sp*.03;
  pX+=(pLane-pX)*.24;if(pH>0||pVH>0){pH+=pVH;pVH-=.8;if(pH<=0){pH=0;pVH=0;}}if(pSlide>0)pSlide--;
  pObs.forEach(o=>o.z-=sp);pIt.forEach(o=>o.z-=sp);pNextZ-=sp;

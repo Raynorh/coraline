@@ -17,7 +17,7 @@ function rBtn(x,y,w,h,label,id,o){o=o||{};const on=!o.off,hv=on&&rHover(x,y,w,h)
  else txt(label,x+w/2,y+h/2+fs*.36,'800 '+fs+'px Quicksand,sans-serif',on?'#fff':'#7d6a96');
  ctx.restore();
  if(on)rHit(x,y,w,h,id,o.p);else{const n=refNotes.push(o.note||'Todavía no disponible.')-1;let id2='rf:note:'+n;if(o.need){const m=refMissing(o.need)[0];if(m)id2='rf:need:'+m.res+':'+n;}rHit(x,y,w,h,id2,o.p);}}
-function rWrap(t,x,y,maxW,lh,font,col,align,maxLines){ctx.font=font;const words=String(t).split(' '),lines=[];let l='';
+function rWrap(t,x,y,maxW,lh,font,col,align,maxLines){font=fontMin(font);ctx.font=font;const words=String(t).split(' '),lines=[];let l='';
  words.forEach(w=>{const test=l?l+' '+w:w;if(ctx.measureText(test).width>maxW&&l){lines.push(l);l=w;}else l=test;});if(l)lines.push(l);
  if(maxLines&&lines.length>maxLines){lines.length=maxLines;lines[maxLines-1]=lines[maxLines-1].replace(/\s*\S*$/,'')+'…';}
  lines.forEach((ln,i)=>txt(ln,x,y+i*lh,font,col,align||'center'));return lines.length;}

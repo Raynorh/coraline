@@ -39,10 +39,13 @@ function drawPalace(){const f=(x,y,w,h)=>ctx.fillRect(x,y,w,h);
  win.forEach(([x,y],i)=>{const fl=.75+.25*Math.sin(tick*.05+i*1.7);ctx.fillStyle='rgba(255,190,90,'+fl+')';f(x,y,16,22);ctx.fillStyle='#1b0d26';f(x+7,y,2,22);f(x,y+10,16,2);});
  ctx.fillStyle='#3a1630';rr(165,725,150,26,6);ctx.fill();ctx.strokeStyle='#ff5d8f';ctx.lineWidth=2;ctx.stroke();
  ctx.fillStyle='#ff8fb5';ctx.font='700 15px "Cinzel Decorative",Georgia,serif';ctx.textAlign='center';ctx.fillText('Pink Palace',240,743);}
-function txt(t,x,y,font,color,align){ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align||'center';ctx.fillText(t,x,y);}
+let FONT_MIN=0;const _fmC={};
+function fontMin(f){if(!FONT_MIN)return f;const k=FONT_MIN+f;let r=_fmC[k];if(r)return r;r=f.replace(/(\d+(?:\.\d+)?)px/,(m,n)=>(Math.max(+n,FONT_MIN)+'px'));return _fmC[k]=r;}
+function txt(t,x,y,font,color,align){ctx.font=fontMin(font);ctx.fillStyle=color;ctx.textAlign=align||'center';ctx.fillText(t,x,y);}
 function menuBtn(label,y,id,col){const x=100,w=280,h=46,hover=mouseX>x&&mouseX<x+w&&mouseY>y&&mouseY<y+h;
  ctx.fillStyle=hover?'#4a1d78':'#2a1346';rr(x,y,w,h,23);ctx.fill();ctx.strokeStyle=col||'#9b5de5';ctx.lineWidth=2.5;ctx.stroke();
  txt(label,240,y+30,'700 17px Quicksand,sans-serif','#fff');hits.push({x,y,w,h,id});}
+function menuBtnSm(label,x,y,id,col){const w=140,h=46,hover=mouseX>x&&mouseX<x+w&&mouseY>y&&mouseY<y+h;ctx.fillStyle=hover?'#4a1d78':'#2a1346';rr(x,y,w,h,23);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.stroke();txt(label,x+w/2,y+30,'800 15px Quicksand,sans-serif','#fff');hits.push({x,y,w,h,id});}
 function menuBtnBig(label,y,id,col,pulse){const x=70,w=340,h=62,hover=mouseX>x&&mouseX<x+w&&mouseY>y&&mouseY<y+h,g=pulse?.5+.5*Math.sin(tick*.06):0;
  ctx.shadowColor=col;ctx.shadowBlur=14+10*g;ctx.fillStyle=hover?col:'#2a1346';rr(x,y,w,h,31);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle=col;ctx.lineWidth=3.5;ctx.stroke();
  txt(label,240,y+39,'900 22px Quicksand,sans-serif',hover?'#1a0b2e':'#fff');hits.push({x,y,w,h,id});}
@@ -51,17 +54,18 @@ function drawMenu(){drawSky();moonButton(385,255,58);drawFog(.18);drawPalace();d
  txt('y el Rescate de los Ratones',240,142,'700 20px "Cinzel Decorative",Georgia,serif','#e9c6ff');
  txt('Palacio Rosa • Otro Mundo',240,176,'500 italic 15px Quicksand,sans-serif','#8fe9c9');
  menuBtnBig('🚪 Abrir la Puerta',300,'open','#06d6a0',true);
- menuBtnBig('🏆 Mejores puntajes',376,'scores','#ffd166');
- menuBtn('👤 '+(profile?profile.nickname:'Elegir jugador'),462,'profile','#7fdcff');
- menuBtn('⚙️ Configuración',516,'config');
- if(appleMode)menuBtn('🎼 Apple Music (sonando)',570,'apple','#ff5d8f');
+ menuBtnBig('🐭 Mi Refugio',374,'mousehub','#c39bff',true);
+ menuBtnSm('🏆 Récords',22,462,'scores','#ffd166');
+ menuBtnSm('⚙️ Ajustes',170,462,'config','#9b5de5');
+ menuBtnSm('👤 '+(profile?String(profile.nickname).slice(0,9):'Jugador'),318,462,'profile','#7fdcff');
+ if(appleMode)menuBtn('🎼 Apple Music (sonando)',530,'apple','#ff5d8f');
+ txt('Granja · Cuartel · Defensa · Árbol del Mundo',240,538+(appleMode?60:0),'700 12px Quicksand,sans-serif','#8fe9c9');
  // botón discreto de historia
  const ix=436,iy=724,ih=mouseX>ix-17&&mouseX<ix+17&&mouseY>iy-17&&mouseY<iy+17;ctx.fillStyle=ih?'#4a1d78':'rgba(42,19,70,.7)';ctx.beginPath();ctx.arc(ix,iy,17,0,TAU);ctx.fill();ctx.strokeStyle='#9b5de5';ctx.lineWidth=2;ctx.stroke();
  txt('!',ix,iy+6,'900 18px Quicksand,sans-serif','#e9c6ff');hits.push({x:ix-17,y:iy-17,w:34,h:34,id:'info'});
  txt('🏆 ¡Reta los récords '+(SB&&SB.on()?'compartidos':'de este dispositivo')+'!',240,224,'800 13px Quicksand,sans-serif','#ffd166');
  try{const entries=GAMES?Object.keys(GAMES).map(g=>{const mm=Object.keys(GAMES[g].modes)[0],top=homeRecordFor(g,mm);return top?{g,mm,top}:null;}).filter(Boolean).sort((a,b)=>b.top.score-a.top.score).slice(0,3):[];
   entries.forEach((e,i)=>{const x=45+i*132;ctx.fillStyle='rgba(24,10,40,.94)';rr(x,232,126,54,10);ctx.fill();ctx.strokeStyle='#9b5de5';ctx.lineWidth=1.4;rr(x,232,126,54,10);ctx.stroke();txt(GAMES[e.g].ico+' '+GAMES[e.g].n,x+63,248,'800 11px Quicksand,sans-serif','#e9c6ff');txt(e.top.score.toLocaleString('es-CL'),x+63,264,'900 14px Quicksand,sans-serif','#ffd166');txt(e.top.nickname,x+63,278,'700 9px Quicksand,sans-serif','#8fe9c9');});}catch(_){ }
- menuBtn('🐭 Refugio · Granja · Defensa',620,'mousehub','#8fe9c9');
  txt('Hecho con amor para ti 💚',240,674,'500 13px Quicksand,sans-serif','#b79cd6');}
 function drawCat(){const x=130,y=700;ctx.fillStyle='#07040c';
  ctx.beginPath();ctx.ellipse(x,y+8,26,30,0,0,TAU);ctx.fill();ctx.beginPath();ctx.arc(x,y-28,19,0,TAU);ctx.fill();

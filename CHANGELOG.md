@@ -1,5 +1,13 @@
 # Coraline v2.1.0 — Economía de crecimiento (Granja, Cuartel, Defensa y Árbol)
 
+## v2.1.1
+- Defensa: cada ratón colocado usa una copia concreta (Real > Élite > Normal; cada copia da 3 puestos). Antes la mejor versión se aplicaba a todos.
+- Cuartel: botón "¿Qué hace cada versión?" con vida, daño, costo y producción de Normal/Élite/Real; cupos rotulados ("vacío / entrena").
+- Letras del Refugio más grandes (mínimo 11,5 px).
+- Menú: Puerta y Refugio del mismo tamaño; Récords, Ajustes y Perfil alineados.
+- El edificio "Ayuntamiento" pasa a llamarse Granja; "Hacienda" se mantiene para cada terreno con parcelas.
+- Corredor 2D/3D: todas las dificultades parten a velocidad normal y aceleran gradualmente. Aventura: ruedan más lento.
+
 ## Principios
 - Todos los números de la economía están en una tabla central (`src/js/22-refugio-balance.js`) y hay un simulador (`node tools/economy-sim.js`).
 - Niveles hasta 20 (ayuntamiento, producciones, cuartel y entrenamiento de cada ratón). Lo primero es barato; luego todo crece de forma exponencial.

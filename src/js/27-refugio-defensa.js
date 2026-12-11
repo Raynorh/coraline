@@ -41,7 +41,7 @@ function defStart(){
  ref.deck=def.deck.slice();const L=def.lv,D=refLevelDef(L),si=defStakeInfo();
  if(si.tier>0){if((ref.res[si.res]||0)<si.amt){refMsg('No te alcanza para esa apuesta: necesitas '+si.amt+' '+refRes(si.res)+'.','#ff9eae');return;}refSpend({[si.res]:si.amt},'Apuesta en la Defensa (nivel '+L+')');}
  refSave();
- const cards=def.deck.map(id=>{const v=refBestVar(id)||'normal',st=refUnitStats(id,v,refTrainLv(id));return{id,v,st,cd:id==='explosivo'?8:0,cdMax:st.cd,cap:refFieldCap(id)};});
+ const cards=def.deck.map(id=>{const v=refBestVar(id)||'normal',st=refUnitStats(id,v,refTrainLv(id));return{id,v,st,cd:id==='explosivo'?8:0,cdMax:st.cd,cap:btCardCap(id)};});
  // calendario de oleadas
  const waveStart=[],spawn=[];let t0=D.prep;
  const poolOf=(w)=>{const size=L<=9?Math.min(BG.rows,2+Math.ceil(L/3)+w):BG.rows;return [0,1,2,3,4,5].sort(()=>Math.random()-.5).slice(0,size);};
@@ -64,13 +64,18 @@ function defStart(){
 function btSelectCard(i){if(!bt||bt.phase==='win'||bt.phase==='lose')return;bt.shovel=false;bt.sel=bt.sel===i?null:i;}
 function btHasCol(r){return bt.units.some(u=>u.id==='recolector'&&u.row===r);}
 function btCollect(pid){if(!bt)return;const i=bt.pellets.findIndex(p=>p.id===pid);if(i<0)return;const p=bt.pellets[i];if(!p.own&&!btHasCol(p.row)){btNote('🔒 Ese queso cayó en una fila sin Recolector: solo se recoge en filas que tengan uno.');return;}bt.pellets.splice(i,1);bt.cheese+=p.val;fxFly(p.x,p.y,60,70,'🧀',0);fxText(p.x,p.y-10,'+'+p.val,'#ffe38f');}
+// Cada copia del Cuartel da 3 puestos de SU versión (Real > Élite > Normal). Se usan primero las mejores.
+function btCardCap(id){let n=0;REF_VARS.forEach(v=>n+=3*refOwned(id,v));return Math.min(12,Math.max(3,n));}
+function btPickVar(card){const used={};bt.units.forEach(u=>{if(u.id===card.id)used[u.v]=(used[u.v]||0)+1;});
+ const order=['real','elite','normal'];let pick='normal';for(const v of order){const sup=3*refOwned(card.id,v);if(sup>0&&(used[v]||0)<sup){pick=v;break;}}
+ if(pick!==card.v){card.v=pick;card.st=refUnitStats(card.id,pick,refTrainLv(card.id));card.cdMax=card.st.cd;}}
 function btCell(r,c){if(!bt||bt.paused||bt.phase==='win'||bt.phase==='lose')return;
  const u=bt.units.find(x=>x.row===r&&x.col===c);
  if(bt.shovel){if(u){bt.units.splice(bt.units.indexOf(u),1);const back=Math.floor(u.st.cost*.25);bt.cheese+=back;fxText(bgx(c)+BG.cw/2,bgy(r)+20,'+'+back+' 🧀','#ffe38f');fxSpark(bgx(c)+BG.cw/2,bgy(r)+30,8,['#bbb','#fff']);}return;}
  const card=bt.cards[bt.sel];if(!card){btNote('Primero elige una carta de abajo y luego toca una casilla.');return;}
  if(u){btNote('Esa casilla ya está ocupada.');return;}
  if(card.cd>0){btNote('Esa carta se está recargando.');return;}
- const placed=bt.units.filter(x=>x.id===card.id).length;if(placed>=card.cap){btNote('Ya tienes '+placed+' '+REF_MOUSE[card.id].n+' en el campo (máximo '+card.cap+'). Recluta otra copia en el Cuartel para más puestos.');return;}
+ const placed=bt.units.filter(x=>x.id===card.id).length;btPickVar(card);if(placed>=card.cap){btNote('Ya tienes '+placed+' '+REF_MOUSE[card.id].n+' en el campo (máximo '+card.cap+'). Recluta otra copia en el Cuartel para más puestos.');return;}
  if(bt.cheese<card.st.cost){btNote('Te falta queso: cuesta '+card.st.cost+' 🧀 y tienes '+Math.floor(bt.cheese)+'. ¡Recoge el queso de los Recolectores!');return;}
  bt.cheese-=card.st.cost;card.cd=card.cdMax;
  const nu={id:card.id,v:card.v,st:card.st,row:r,col:c,hp:card.st.hp,t:card.id==='recolector'?card.st.rate*.55:card.st.rate*.4,atk:0,hit:0,born:0,fuse:card.id==='explosivo'?card.st.fuse:0,ph:Math.random()*6};
@@ -146,7 +151,7 @@ function btEnd(win,surrender){const b=bt;if(!b||b.phase==='win'||b.phase==='lose
   fxConfetti(90);btBanner('¡VICTORIA!','','#ffd166');}
  else{ref.prog.losses++;const cons=Math.max(0,b.wave+1);if(cons){res.items={comida:cons};refAdd(res.items,'Consuelo de la Defensa');}
   const lost={};['comida','semillas','madera','tela'].forEach(k=>{const have=ref.res[k]||0,x=Math.min(balLossCap(L),Math.floor(have*balLossPct(L)));if(x>0)lost[k]=x;});
-  if(Object.keys(lost).length){refSpend(lost,'Ayuntamiento atacado (Defensa nivel '+L+')');res.lostItems=lost;}
+  if(Object.keys(lost).length){refSpend(lost,'Granja atacado (Defensa nivel '+L+')');res.lostItems=lost;}
   if(b.stake.tier>0)res.lost=b.stake.amt;res.xp=3+Math.min(10,Math.max(0,b.wave+1));refXp(res.xp,'defensa');}
  b.res=res;refSave();}
 
@@ -164,7 +169,7 @@ function drawDefSelect(){const L=def.lv,D=refLevelDef(L),locked=L>ref.prog.clear
  const g=REF_MICE.find(m=>m.unlock===L);txt(g&&L>ref.prog.cleared||L%5===0&&L>ref.prog.cleared?'🎁 Primera vez: desbloqueas y recibes un '+g.n:L%5===0&&L>ref.prog.cleared?'🎁 Premio de hito: un ratón '+(L%10===0?'Real 👑':'Élite ⭐')+' al azar':'Además puedes apostar recursos para ganar más.',240,428,'700 11px Quicksand,sans-serif',g&&L>ref.prog.cleared?'#8fe9c9':'#b79cd6');
  rBtn(60,462,360,52,'⚔ Preparar defensa','rf:dprep',{off:locked,note:'Supera primero el nivel '+(L-1)+'.',fs:17,col:'#06d6a0',fill:'#0a6b55',fill2:'#06432f'});
  rPanel(8,526,464,86,{});txt('CÓMO SE JUEGA',240,545,'900 11px Quicksand,sans-serif','#ffd166');
- ['1. Los Recolectores 🧺 dan queso 🧀: solo se recoge el de filas con uno.','2. Con el queso colocas defensores (cada copia = 3 puestos).','3. Aguanta TODAS las oleadas: ¡defiendes tus ayuntamientos!'].forEach((s,i)=>txt(s,240,563+i*16,'600 11px Quicksand,sans-serif','#e9ddf7'));
+ ['1. Los Recolectores 🧺 dan queso 🧀: solo se recoge el de filas con uno.','2. Con el queso colocas defensores (cada copia = 3 puestos).','3. Aguanta TODAS las oleadas: ¡defiendes tus haciendas!'].forEach((s,i)=>txt(s,240,563+i*16,'600 11px Quicksand,sans-serif','#e9ddf7'));
  txt('Ratones: '+refMouseCountText(),240,640,'700 10.5px Quicksand,sans-serif','#b79cd6');}
 
 function drawDefPrep(){const L=def.lv,D=refLevelDef(L),owned=REF_MICE.filter(m=>refOwnedTotal(m.id)>0),slots=refDeckSlots();
@@ -256,7 +261,7 @@ function drawBattleResult(){const b=bt,R=b.res;rHit(0,0,W,H,'rf:none',9);ctx.fil
  const ent=Object.entries(R.items);if(ent.length){ent.forEach(([k,v],i)=>{const x=240-(ent.length*70)/2+i*70+4;rPanel(x,y+4,64,46,{fill:'rgba(60,32,96,.9)',r:10});txt(refRes(k),x+32,y+26,'20px sans-serif','#fff');txt('+'+v,x+32,y+44,'900 13px Quicksand,sans-serif','#8fe9c9');});}else txt('—',240,y+30,'700 14px Quicksand,sans-serif','#7d6a96');
  y+=66;if(R.win&&R.payout)txt('🎲 Apuesta ganada: recuperas '+R.stake.amt+' y ganas '+(R.payout-R.stake.amt)+' '+refRes(R.stake.res)+' extra',240,y,'800 12px Quicksand,sans-serif','#ffe38f');
  else if(!R.win&&R.lost)txt('🎲 Perdiste tu apuesta de '+R.lost+' '+refRes(R.stake.res),240,y,'800 12px Quicksand,sans-serif','#ff9eae');else txt(R.win?'Sin apuesta esta vez. ¡Arriésgate en el próximo!':'No habías apostado nada: no perdiste recursos.',240,y,'700 11.5px Quicksand,sans-serif','#b79cd6');
- if(R.lostItems){y+=20;txt('🏠 Un enemigo llegó a tu ayuntamiento: perdiste '+refCostText(R.lostItems),240,y,'800 11px Quicksand,sans-serif','#ff9eae');}
+ if(R.lostItems){y+=20;txt('🏠 Un enemigo llegó a tu granja: perdiste '+refCostText(R.lostItems),240,y,'800 11px Quicksand,sans-serif','#ff9eae');}
  if(R.xp){y+=20;txt('⭐ +'+R.xp+' XP de jugador'+(R.throttled?'  ·  ⏳ hoy ya recogiste mucho: rinde menos':''),240,y,'800 11px Quicksand,sans-serif','#ffe38f');}
  if(R.gift2){y+=20;txt('🎁 Premio de hito: 1 '+REF_MOUSE[R.gift2.id].n+' '+REF_VAR[R.gift2.v].n+' '+REF_VAR[R.gift2.v].ico,240,y,'800 11px Quicksand,sans-serif','#8fe9c9');}
  if(R.gift){y+=30;const m=REF_MOUSE[R.gift];rPanel(60,y-18,360,64,{fill:'rgba(6,112,90,.6)',stroke:'#06d6a0'});drawMouse(R.gift,100,y+16,40,{still:false});txt('¡Nuevo ratón desbloqueado!',270,y+4,'900 12px Quicksand,sans-serif','#8fe9c9');txt('Recibes 1 '+m.n+' gratis',270,y+24,'800 12px Quicksand,sans-serif','#fff');}

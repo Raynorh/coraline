@@ -39,7 +39,7 @@ function farmSpeed(i){const st=refPlotState(i);if(st.s!=='grow')return;const cut
  const p=refPlotPos(i);fxRing(p.x,p.y,'#c39bff',50);fxSpark(p.x,p.y,16,['#c39bff','#fff','#ffd166']);fxText(p.x,p.y-26,'⚡ -'+refFmtTime(cut/1000),'#d9b8ff',true);refMsg('¡Acelerado! Le quitaste '+refFmtTime(cut/1000)+' al cultivo.','#d9b8ff');}
 
 function farmCollectWell(){const n=refWellStored();if(n<=0){refMsg('El pozo aún se está llenando (1 💧 cada '+refFmtTime(refWellMs()/1000)+'). ¡Vuelve en un rato!');return;}
- const room=refCap('agua')-(ref.res.agua||0);if(room<=0){refMsg('Tu reserva de agua está llena (máx. '+refCap('agua')+'). Mejorar el ayuntamiento amplía el almacén.');return;}
+ const room=refCap('agua')-(ref.res.agua||0);if(room<=0){refMsg('Tu reserva de agua está llena (máx. '+refCap('agua')+'). Mejorar la granja amplía el almacén.');return;}
  const take=Math.min(n,room);ref.farm.wellT=Math.max(ref.farm.wellT+take*refWellMs(),Date.now()-refWellCap()*refWellMs());
  refAdd({agua:take},'Pozo de la Granja');refSave();
  for(let i=0;i<Math.min(6,take);i++)fxFly(FARM_WELL.x,FARM_WELL.y+10,refChipPos('agua').x,refChipPos('agua').y,'💧',i*4);
@@ -55,27 +55,27 @@ function farmPlant(i){const H=refHac(),pl=H.plots[i],c=ref.farm.sel,d=REF_CROPS[
 function farmHarvest(i){const pl=refHac().plots[i];if(!pl||!pl.crop||refPlotState(i).s!=='ready')return 0;const c=REF_CROPS[pl.crop],n=refCropYield(pl.crop);
  const real=refAdd({[c.res]:n},'Cosecha: '+c.n),got=real[c.res]||0;pl.crop=null;pl.t0=0;ref.farm.harvested++;refXp(2,'cosecha');refSave();
  const p=refPlotPos(i),tp=refChipPos(c.res);fxSpark(p.x,p.y,14);fxText(p.x,p.y-26,'+'+got+' '+refRes(c.res),'#ffd166',true);for(let k=0;k<Math.min(5,got);k++)fxFly(p.x,p.y,tp.x,tp.y,refRes(c.res),k*4);
- if(got<n)refMsg('Tu almacén está lleno: se perdieron '+(n-got)+' '+refRes(c.res)+'. Mejorar el ayuntamiento amplía el almacén.','#ff9eae');return got;}
+ if(got<n)refMsg('Tu almacén está lleno: se perdieron '+(n-got)+' '+refRes(c.res)+'. Mejorar la granja amplía el almacén.','#ff9eae');return got;}
 function farmHarvestAll(){let tot={},cnt=0;for(let i=0;i<refFarmPlots();i++){if(refPlotState(i).s==='ready'){const c=REF_CROPS[refHac().plots[i].crop];const n=farmHarvest(i);tot[c.res]=(tot[c.res]||0)+n;cnt++;}}
  if(!cnt){refMsg('Todavía no hay nada listo para cosechar. Las parcelas listas brillan y tienen un ❗.');return;}refMsg('¡Cosechaste '+cnt+' parcela(s)! '+refCostText(tot),'#ffd166');}
 
 // ---- mejoras: ayuntamiento, producciones, parcelas, haciendas ----
 function farmFx(){fxConfetti(70);fxRing(FARM_HALL.x,FARM_HALL.y,'#ffd166',60);fxRing(FARM_HALL.x,FARM_HALL.y,'#fff',90);fxSpark(FARM_HALL.x,FARM_HALL.y,30);}
-function farmHallUp(){const H=refHac(),L=H.hall;if(L>=REF_MAXL){refMsg('Tu ayuntamiento ya está al máximo.');return;}const cost=balHallCost(L);if(refOverCap(cost)){refMsg('Tu almacén no alcanza para este costo. ¡Sube la producción o el cuartel para ampliarlo!','#ff9eae');return;}
- if(!refCan(cost)){refMsg(refMissingText(cost),'#ff9eae');return;}refSpend(cost,'Ayuntamiento Nv '+(L+1));H.hall++;H.hallPop=Date.now();refXp(6+L*2,'ayuntamiento');refSave();farmFx();
- say('Gato Negro','¡Ayuntamiento nivel '+H.hall+'! Ahora puedes mejorar la producción de tus materiales hasta ese nivel y tu almacén es más grande.',4200);fxText(240,230,'¡Ayuntamiento Nv '+H.hall+'!','#ffd166',true);refMsg('Ayuntamiento nivel '+H.hall+': producciones hasta Nv '+H.hall+' y almacén de '+refCap('semillas')+'.','#ffd166');}
-function farmProdUp(res){const H=refHac(),L=H.prod[res];if(L>=REF_MAXL){refMsg('Esa producción ya está al máximo.');return;}if(L>=H.hall){refMsg('Primero sube el ayuntamiento a nivel '+(L+1)+'.','#ffd7a0');return;}
- const cost=balProdCost(res,L);if(refOverCap(cost)){refMsg('Tu almacén no alcanza para este costo. Sube el ayuntamiento.','#ff9eae');return;}if(!refCan(cost)){refMsg(refMissingText(cost),'#ff9eae');return;}
+function farmHallUp(){const H=refHac(),L=H.hall;if(L>=REF_MAXL){refMsg('Tu granja ya está al máximo.');return;}const cost=balHallCost(L);if(refOverCap(cost)){refMsg('Tu almacén no alcanza para este costo. ¡Sube la producción o el cuartel para ampliarlo!','#ff9eae');return;}
+ if(!refCan(cost)){refMsg(refMissingText(cost),'#ff9eae');return;}refSpend(cost,'Granja Nv '+(L+1));H.hall++;H.hallPop=Date.now();refXp(6+L*2,'granja');refSave();farmFx();
+ say('Gato Negro','¡Granja nivel '+H.hall+'! Ahora puedes mejorar la producción de tus materiales hasta ese nivel y tu almacén es más grande.',4200);fxText(240,230,'¡Granja Nv '+H.hall+'!','#ffd166',true);refMsg('Granja nivel '+H.hall+': producciones hasta Nv '+H.hall+' y almacén de '+refCap('semillas')+'.','#ffd166');}
+function farmProdUp(res){const H=refHac(),L=H.prod[res];if(L>=REF_MAXL){refMsg('Esa producción ya está al máximo.');return;}if(L>=H.hall){refMsg('Primero sube la granja a nivel '+(L+1)+'.','#ffd7a0');return;}
+ const cost=balProdCost(res,L);if(refOverCap(cost)){refMsg('Tu almacén no alcanza para este costo. Sube la granja.','#ff9eae');return;}if(!refCan(cost)){refMsg(refMissingText(cost),'#ff9eae');return;}
  refSpend(cost,'Producción de '+REF_RES_DEF[res].n+' Nv '+(L+1));H.prod[res]=L+1;refXp(3+L,'producción');refSave();fxRing(FARM_HALL.x,FARM_HALL.y,'#8fe9c9',60);fxSpark(FARM_HALL.x,FARM_HALL.y,22,['#8fe9c9','#ffd166','#fff']);
  fxText(240,230,REF_RES_DEF[res].ico+' Producción Nv '+(L+1),'#8fe9c9',true);refMsg('Producción de '+REF_RES_DEF[res].n+' nivel '+(L+1)+': '+(res==='agua'?'el pozo da agua más rápido.':'más cosecha y cultivos más veloces.'),'#8fe9c9');}
 function farmBuyPlot(){const H=refHac();if(H.own>=REF_MAX_PLOTS){refMsg('Esta hacienda ya tiene todas sus parcelas.');return;}const cost=balParcelCost(H.own);
- if(refOverCap(cost)){refMsg('Tu almacén no alcanza para esta parcela. Sube el ayuntamiento para ampliarlo.','#ff9eae');return;}
+ if(refOverCap(cost)){refMsg('Tu almacén no alcanza para esta parcela. Sube la granja para ampliarlo.','#ff9eae');return;}
  if(!refCan(cost)){refMsg('Parcela nueva: '+refCostText(cost)+'. '+refMissingText(cost),'#ff9eae');const m=refMissing(cost)[0];if(m)refGoRes=m.res;return;}
  refSpend(cost,'Parcela nº '+(H.own+1));const i=H.own;H.own++;refXp(4+H.own,'parcela');refSave();const p=refPlotPos(i);fxSpark(p.x,p.y,20,['#ffd166','#8b5a2b','#fff']);fxRing(p.x,p.y,'#ffd166',50);fxText(p.x,p.y-24,'¡Parcela nueva!','#ffd166',true);refMsg('Compraste la parcela nº '+H.own+' de esta hacienda.','#ffd166');}
 function farmBuyHac(){const n=ref.farm.haciendas.length;if(n>=REF_MAX_HAC){refMsg('Ya tienes el máximo de haciendas.');return;}const cost=balHacCost(n);
- if(refOverCap(cost)){refMsg('Tu almacén no alcanza para esta hacienda: sube el ayuntamiento y el cuartel.','#ff9eae');return;}
+ if(refOverCap(cost)){refMsg('Tu almacén no alcanza para esta hacienda: sube la granja y el cuartel.','#ff9eae');return;}
  if(!refCan(cost)){refMsg(refMissingText(cost),'#ff9eae');const m=refMissing(cost)[0];if(m)refGoRes=m.res;return;}
- refSpend(cost,'Nueva hacienda');ref.farm.haciendas.push(refNewHac());ref.farm.cur=n;farmSel=-1;farmSheet=false;refXp(40,'hacienda');refSave();farmFx();fxText(240,230,'¡Nueva hacienda!','#ffd166',true);say('Coraline','¡Tienes una nueva hacienda con su propio ayuntamiento! Empieza de cero, pero crecerá más rápido que la primera.',4600);}
+ refSpend(cost,'Nueva hacienda');ref.farm.haciendas.push(refNewHac());ref.farm.cur=n;farmSel=-1;farmSheet=false;refXp(40,'hacienda');refSave();farmFx();fxText(240,230,'¡Nueva hacienda!','#ffd166',true);say('Coraline','¡Tienes una nueva hacienda con su propia granja! Empieza de cero, pero crecerá más rápido que la primera.',4600);}
 function farmAction(id){
  if(id==='rf:well')return farmCollectWell();
  if(id.startsWith('rf:plot:'))return farmPlant(+id.slice(8));
@@ -120,7 +120,7 @@ function drawFarm(){
  ref.farm.haciendas.forEach((h,i)=>{const on=i===ref.farm.cur;rBtn(12+i*58,104,54,24,'🏡 '+(i+1),'rf:hac:'+i,{fs:11,r:9,sel:on,p:3});});
  drawHall(FARM_HALL.x,FARM_HALL.y,refFarmTier(),HC.hallPop);
  rHit(FARM_HALL.x-70,FARM_HALL.y-40,140,100,'rf:sheet',3);
- txt('Ayuntamiento · Nivel '+HC.hall+(HC.hall>=REF_MAXL?' (máx.)':''),240,232,'800 12px Quicksand,sans-serif','#fff');
+ txt('Granja · Nivel '+HC.hall+(HC.hall>=REF_MAXL?' (máx.)':''),240,232,'800 12px Quicksand,sans-serif','#fff');
  txt('toca para mejorar',240,246,'700 9.5px Quicksand,sans-serif','#ffe38f');
  // pozo
  const ws=refWellStored(),wc=refWellCap();drawWell(FARM_WELL.x,FARM_WELL.y,ws,wc);
@@ -152,7 +152,7 @@ function drawFarm(){
  const rc=refReadyHere();
  rBtn(10,598,150,46,'🪣 Sacar agua','rf:well',{sub:refWellStored()+' lista(s)',subCol:'#8fdcff'});
  rBtn(165,598,150,46,'🧺 Cosechar todo','rf:harvestall',{sub:rc?rc+' parcela(s) lista(s)':'nada listo aún',subCol:rc?'#ffe38f':'#9d88b8',off:!rc,note:'Todavía no hay nada listo. Las parcelas listas brillan y muestran ❗.'});
- rBtn(320,598,150,46,'🏛 Ayuntamiento','rf:sheet',{sub:'Nv '+HC.hall+' · mejoras y compras',subCol:'#ffe38f',col:'#ffd166'});
+ rBtn(320,598,150,46,'🏛 Granja','rf:sheet',{sub:'Nv '+HC.hall+' · mejoras y compras',subCol:'#ffe38f',col:'#ffd166'});
  // acelerar la parcela elegida
  const ss=farmSel>=0?refPlotState(farmSel):{s:'empty'};
  if(ss.s==='grow'){const sp=balSpeed(ss.rem);rPanel(12,652,456,44,{fill:'rgba(12,5,22,.95)',stroke:'#c39bff'});txt(REF_CROPS[ss.crop].n+' · faltan '+refFmtTime(ss.left),130,679,'800 12px Quicksand,sans-serif','#fff');
@@ -163,28 +163,28 @@ function drawFarm(){
 function drawFarmSheet(){const HC=refHac(),L=HC.hall;
  rHit(0,0,W,H,'rf:none',20);ctx.fillStyle='rgba(5,2,12,.84)';ctx.fillRect(0,0,W,H);
  rPanel(8,100,464,590,{fill:'rgba(22,10,40,.99)',stroke:'#ffd166',lw:2.5,r:18});
- txt('🏛 Hacienda '+(ref.farm.cur+1)+' · Ayuntamiento Nv '+L+'/'+REF_MAXL,240,126,'900 15px Quicksand,sans-serif','#ffd166');
+ txt('🏛 Hacienda '+(ref.farm.cur+1)+' · Granja Nv '+L+'/'+REF_MAXL,240,126,'900 15px Quicksand,sans-serif','#ffd166');
  rBtn(424,106,40,30,'✕','rf:sheetx',{fs:13,r:10,p:21});
  // subir ayuntamiento
  const hc=L<REF_MAXL?balHallCost(L):{};rPanel(16,140,448,84,{fill:'rgba(40,20,70,.9)',stroke:'#ffd166'});
- txt('Subir el ayuntamiento',130,160,'900 12px Quicksand,sans-serif','#fff');txt('Desbloquea mejores producciones y amplía tu almacén ('+refCap('semillas')+' máx.)',240,174,'600 9.5px Quicksand,sans-serif','#cdb6ea');
+ txt('Subir la granja',130,160,'900 12px Quicksand,sans-serif','#fff');txt('Desbloquea mejores producciones y amplía tu almacén ('+refCap('semillas')+' máx.)',240,174,'600 9.5px Quicksand,sans-serif','#cdb6ea');
  if(L<REF_MAXL)rCostRow(166,182,hc,{cw:60,gap:4});
  rBtn(330,190,126,28,L>=REF_MAXL?'Máximo':'⬆ Nv '+(L+1),'rf:hallup',{fs:12.5,p:21,off:L>=REF_MAXL||!refCan(hc)||!!refOverCap(hc),col:'#ffd166',need:L<REF_MAXL?hc:null,note:L>=REF_MAXL?'Ya está al máximo.':refOverCap(hc)?'Tu almacén no alcanza para este costo.':refMissingText(hc)});
  // producciones
- txt('PRODUCCIÓN POR MATERIAL (no puede superar el nivel del ayuntamiento)',240,246,'900 10px Quicksand,sans-serif','#8fe9c9');
+ txt('PRODUCCIÓN POR MATERIAL (no puede superar el nivel de la granja)',240,246,'900 10px Quicksand,sans-serif','#8fe9c9');
  REF_PROD_RES.forEach((r,i)=>{const y=254+i*52,pl=HC.prod[r],c=pl<REF_MAXL?balProdCost(r,pl):{},blocked=pl>=L&&pl<REF_MAXL;
   rPanel(16,y,448,48,{fill:'rgba(18,8,34,.92)',r:10});txt(REF_RES_DEF[r].ico,40,y+31,'22px sans-serif','#fff');txt(REF_RES_DEF[r].n+' · Nv '+pl,92,y+19,'800 12px Quicksand,sans-serif','#fff','left');
   ctx.fillStyle='rgba(0,0,0,.5)';rr(78,y+29,100,8,4);ctx.fill();ctx.fillStyle='#8fe9c9';rr(78,y+29,Math.max(4,100*pl/REF_MAXL),8,4);ctx.fill();
   txt(r==='agua'?'1 💧 cada '+refFmtTime(balWellMs(pl)/1000):'cosecha ×'+(1+.1*(pl-1)).toFixed(1)+' · '+Math.round(100*(1-Math.max(.5,1-.025*(pl-1))))+'% más rápido',185,y+19,'600 9px Quicksand,sans-serif','#cdb6ea','left');
   if(pl<REF_MAXL&&!blocked)txt(refCostText(c),185,y+38,'700 9.5px Quicksand,sans-serif',refCan(c)?'#8fe9c9':'#ff9eae','left');
-  else if(blocked)txt('🔒 sube el ayuntamiento a Nv '+(pl+1),185,y+38,'700 9.5px Quicksand,sans-serif','#ffd7a0','left');
-  rBtn(372,y+8,84,32,pl>=REF_MAXL?'Máx.':'⬆ Mejorar','rf:prod:'+r,{fs:11,p:21,off:pl>=REF_MAXL||blocked||!refCan(c)||!!refOverCap(c),need:pl<REF_MAXL&&!blocked?c:null,note:pl>=REF_MAXL?'Ya está al máximo.':blocked?'Primero sube el ayuntamiento a nivel '+(pl+1)+'.':refOverCap(c)?'Tu almacén no alcanza para este costo.':refMissingText(c)});});
+  else if(blocked)txt('🔒 sube la granja a Nv '+(pl+1),185,y+38,'700 9.5px Quicksand,sans-serif','#ffd7a0','left');
+  rBtn(372,y+8,84,32,pl>=REF_MAXL?'Máx.':'⬆ Mejorar','rf:prod:'+r,{fs:11,p:21,off:pl>=REF_MAXL||blocked||!refCan(c)||!!refOverCap(c),need:pl<REF_MAXL&&!blocked?c:null,note:pl>=REF_MAXL?'Ya está al máximo.':blocked?'Primero sube la granja a nivel '+(pl+1)+'.':refOverCap(c)?'Tu almacén no alcanza para este costo.':refMissingText(c)});});
  // parcelas y hacienda nueva
  const pc=HC.own<REF_MAX_PLOTS?balParcelCost(HC.own):{};rPanel(16,518,448,76,{fill:'rgba(40,20,70,.9)',stroke:'#8b5a2b'});
  txt('Parcelas: '+HC.own+'/'+REF_MAX_PLOTS,100,538,'900 12px Quicksand,sans-serif','#fff');if(HC.own<REF_MAX_PLOTS)rCostRow(160,548,pc,{cw:64,gap:4});
- rBtn(330,550,126,32,HC.own>=REF_MAX_PLOTS?'Completa':'+ Parcela','rf:buyplot',{fs:12.5,p:21,off:HC.own>=REF_MAX_PLOTS||!refCan(pc)||!!refOverCap(pc),need:HC.own<REF_MAX_PLOTS?pc:null,note:HC.own>=REF_MAX_PLOTS?'Esta hacienda ya tiene todas sus parcelas.':refOverCap(pc)?'Tu almacén no alcanza: sube el ayuntamiento.':refMissingText(pc)});
+ rBtn(330,550,126,32,HC.own>=REF_MAX_PLOTS?'Completa':'+ Parcela','rf:buyplot',{fs:12.5,p:21,off:HC.own>=REF_MAX_PLOTS||!refCan(pc)||!!refOverCap(pc),need:HC.own<REF_MAX_PLOTS?pc:null,note:HC.own>=REF_MAX_PLOTS?'Esta hacienda ya tiene todas sus parcelas.':refOverCap(pc)?'Tu almacén no alcanza: sube la granja.':refMissingText(pc)});
  const n=ref.farm.haciendas.length,hcst=n<REF_MAX_HAC?balHacCost(n):{};rPanel(16,600,448,82,{fill:'rgba(40,20,70,.9)',stroke:'#c39bff'});
- txt('🏡 Otra hacienda ('+n+'/'+REF_MAX_HAC+')',110,618,'900 12px Quicksand,sans-serif','#fff');txt('Es otro ayuntamiento con sus parcelas y producciones. ¡Mucho más cara!',240,632,'600 9px Quicksand,sans-serif','#cdb6ea');
+ txt('🏡 Otra hacienda ('+n+'/'+REF_MAX_HAC+')',110,618,'900 12px Quicksand,sans-serif','#fff');txt('Es otra hacienda, con su propia granja, parcelas y producciones. ¡Mucho más cara!',240,632,'600 9px Quicksand,sans-serif','#cdb6ea');
  if(n<REF_MAX_HAC)rCostRow(166,640,hcst,{cw:60,gap:4});
- rBtn(330,646,126,30,n>=REF_MAX_HAC?'Máximo':'Comprar','rf:buyhac',{fs:12.5,p:21,off:n>=REF_MAX_HAC||!refCan(hcst)||!!refOverCap(hcst),col:'#c39bff',need:n<REF_MAX_HAC?hcst:null,note:n>=REF_MAX_HAC?'Ya tienes el máximo de haciendas.':refOverCap(hcst)?'Tu almacén no alcanza: sube el ayuntamiento y el cuartel.':refMissingText(hcst)});
+ rBtn(330,646,126,30,n>=REF_MAX_HAC?'Máximo':'Comprar','rf:buyhac',{fs:12.5,p:21,off:n>=REF_MAX_HAC||!refCan(hcst)||!!refOverCap(hcst),col:'#c39bff',need:n<REF_MAX_HAC?hcst:null,note:n>=REF_MAX_HAC?'Ya tienes el máximo de haciendas.':refOverCap(hcst)?'Tu almacén no alcanza: sube la granja y el cuartel.':refMissingText(hcst)});
  if(refToast){const a=Math.min(1,refToast.life/30);ctx.globalAlpha=a;rPanel(20,700,440,40,{fill:'rgba(12,5,22,.97)',stroke:refToast.col});rWrap(refToast.t,240,716,420,14,'700 11px Quicksand,sans-serif',refToast.col,'center',2);ctx.globalAlpha=1;}}
