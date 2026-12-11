@@ -8,6 +8,7 @@ const SB_CONF={url:'https://jgtwgxklvcaqyrwgcdux.supabase.co',key:'sb_publishabl
 const SB={
  cfg(){let o={};try{o=JSON.parse(localStorage.getItem('cor_sb_conf')||'{}')||{};}catch(e){}
   const url=String(SB_CONF.url||o.url||'').trim().replace(/\/+$/,''),key=String(SB_CONF.key||o.key||'').trim();return{url,key};},
+ dev(){try{const q=new URLSearchParams(location.search).get('dev');if(q==='1')localStorage.setItem('cor_dev','1');else if(q==='0')localStorage.removeItem('cor_dev');return localStorage.getItem('cor_dev')==='1';}catch(e){return false;}},
  on(){const c=this.cfg();return /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(c.url)&&c.key.length>20;},
  async req(method,path,body,extra){const c=this.cfg(),ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),9000);
   try{const r=await fetch(c.url+'/rest/v1/'+path,{method,signal:ctl.signal,headers:Object.assign(c.key.startsWith('sb_')?{apikey:c.key,'Content-Type':'application/json'}:{apikey:c.key,Authorization:'Bearer '+c.key,'Content-Type':'application/json'},extra||{}),body:body==null?undefined:JSON.stringify(body)});
@@ -28,7 +29,7 @@ const SB={
     q.shift();this.saveQueue(q);}this.status='ok';}
   catch(e){this.status='err:'+(e&&e.message||e);}
   finally{this.busy=false;}},
- add(e){if(!this.on()||!GAMES[e.game]||!e.id)return;const q=this.queue();if(!q.some(x=>x.id===e.id))q.push(e);this.saveQueue(q);this.flush();},
+ add(e){if(!this.on()||this.dev()||!GAMES[e.game]||!e.id)return;const q=this.queue();if(!q.some(x=>x.id===e.id))q.push(e);this.saveQueue(q);this.flush();},
  // Sube una sola vez los puntajes que ya existían en este dispositivo.
  backfill(){if(!this.on())return;try{if(localStorage.getItem('cor_sb_backfill')==='1')return;}catch(e){return;}
   const q=this.queue(),have=new Set(q.map(x=>x.id));ScoreStore.all().forEach(e=>{if(e&&e.id&&GAMES[e.game]&&e.score>0&&DIFF_NAMES[e.diff]&&!have.has(e.id))q.push(e);});this.saveQueue(q);

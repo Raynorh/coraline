@@ -49,3 +49,9 @@ end;
 $$;
 
 grant execute on function public.tree_contribute(uuid, text, int) to anon, authenticated;
+
+-- ===== v2.1: jugadores activos (para escalar el tamaño de la barra) =====
+create or replace view public.tree_active as
+  select count(distinct profile_id)::int as n from public.tree_contributions
+  where created_at > now() - interval '7 days';
+grant select on public.tree_active to anon, authenticated;

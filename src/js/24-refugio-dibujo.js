@@ -16,7 +16,7 @@ function rBtn(x,y,w,h,label,id,o){o=o||{};const on=!o.off,hv=on&&rHover(x,y,w,h)
  if(o.sub){txt(label,x+w/2,y+h/2-2,'800 '+fs+'px Quicksand,sans-serif',on?'#fff':'#7d6a96');txt(o.sub,x+w/2,y+h/2+13,'700 10px Quicksand,sans-serif',on?(o.subCol||'#ffd166'):'#7d6a96');}
  else txt(label,x+w/2,y+h/2+fs*.36,'800 '+fs+'px Quicksand,sans-serif',on?'#fff':'#7d6a96');
  ctx.restore();
- if(on)rHit(x,y,w,h,id,o.p);else{const n=refNotes.push(o.note||'Todavía no disponible.')-1;rHit(x,y,w,h,'rf:note:'+n,o.p);}}
+ if(on)rHit(x,y,w,h,id,o.p);else{const n=refNotes.push(o.note||'Todavía no disponible.')-1;let id2='rf:note:'+n;if(o.need){const m=refMissing(o.need)[0];if(m)id2='rf:need:'+m.res+':'+n;}rHit(x,y,w,h,id2,o.p);}}
 function rWrap(t,x,y,maxW,lh,font,col,align,maxLines){ctx.font=font;const words=String(t).split(' '),lines=[];let l='';
  words.forEach(w=>{const test=l?l+' '+w:w;if(ctx.measureText(test).width>maxW&&l){lines.push(l);l=w;}else l=test;});if(l)lines.push(l);
  if(maxLines&&lines.length>maxLines){lines.length=maxLines;lines[maxLines-1]=lines[maxLines-1].replace(/\s*\S*$/,'')+'…';}
@@ -29,7 +29,7 @@ function rCostRow(cx,y,cost,o){o=o||{};const items=Object.entries(cost).filter((
  return ok;}
 
 // ---------- Encabezado y barra de recursos ----------
-let refTip=null;const refShown={};
+let refTip=null,refGoRes=null,refReturn=false;const refShown={};
 function refShownSync(){REF_RES.forEach(r=>refShown[r]=ref.res[r]||0);}
 function refChipPos(r){const i=Math.max(0,REF_RES.indexOf(r));return{x:40+i*66.7,y:75};}
 function refHeader(title,back){
@@ -47,10 +47,21 @@ function refResBar(){
   txt(String(Math.round(refShown[r])),p.x+13,p.y+5,'900 '+(moving?15:13)+'px Quicksand,sans-serif',moving?'#8fe9c9':'#fff');
   rHit(p.x-32,57,64,36,'rf:tip:'+r,3);});}
 function refTipDraw(){if(!refTip)return;const d=REF_RES_DEF[refTip];rHit(0,0,W,H,'rf:tipx',2);
- rPanel(14,98,452,100,{fill:'rgba(18,8,34,.98)',stroke:'#ffd166',lw:2});
- txt(d.ico+' '+d.n+' · tienes '+(ref.res[refTip]||0),240,122,'900 15px Quicksand,sans-serif','#ffd166');
+ rPanel(14,98,452,158,{fill:'rgba(18,8,34,.98)',stroke:'#ffd166',lw:2});
+ txt(d.ico+' '+d.n+' · tienes '+(ref.res[refTip]||0)+' / '+refCap(refTip),240,122,'900 15px Quicksand,sans-serif','#ffd166');
  rWrap('Sirve para: '+d.use,240,144,420,16,'600 12px Quicksand,sans-serif','#fff','center',2);
- rWrap('Se consigue en: '+d.from,240,181,420,15,'700 11.5px Quicksand,sans-serif','#8fe9c9','center',2);}
+ rWrap('Se consigue en: '+d.from,240,184,420,15,'700 11.5px Quicksand,sans-serif','#8fe9c9','center',2);
+ rBtn(110,214,260,34,'🎮 Quiero conseguir '+d.n,'rf:want:'+refTip,{fs:13,p:4,col:'#06d6a0'});}
+// Ventana "¿Quieres ir a jugar?": lista los minijuegos que dan ese material y te lleva directo.
+function refGoDraw(){if(!refGoRes)return;const r=refGoRes,d=REF_RES_DEF[r],gs=Object.keys(REF_MG).filter(g=>REF_MG[g]===r);
+ rHit(0,0,W,H,'rf:gox',30);ctx.fillStyle='rgba(5,2,12,.82)';ctx.fillRect(0,0,W,H);
+ const ph=gs.length?170+gs.length*54:190,y0_=Math.max(120,Math.round(380-ph/2));rPanel(26,y0_,428,ph,{fill:'rgba(26,12,46,.99)',stroke:'#06d6a0',lw:2.5,r:18});
+ txt(d.ico+' Te hace falta '+d.n,240,y0_+34,'900 17px Quicksand,sans-serif','#ffd166');
+ if(gs.length){rWrap('Estos minijuegos te lo dan. Elige uno y te llevo directo (después de jugar, vuelve al Refugio desde el menú).',240,y0_+60,380,16,'600 12px Quicksand,sans-serif','#fff','center',3);
+  gs.forEach((g,i)=>rBtn(56,y0_+112+i*54,368,44,'🎮 Jugar '+GAMES[g].n,'rf:go:'+g,{fs:15,p:31,col:'#06d6a0',sub:'te da '+d.ico+' '+d.n,subCol:'#8fe9c9'}));}
+ else{rWrap(d.from,240,y0_+62,380,16,'700 12px Quicksand,sans-serif','#8fe9c9','center',3);rBtn(56,y0_+112,368,40,'🌾 Ir a la Granja','rf:gofarm',{fs:14,p:31,col:'#06d6a0'});}
+ rBtn(130,y0_+ph-48,220,36,'Cerrar','rf:gox',{fs:13,p:31});}
+function refGo(g){refGoRes=null;mode=g;if(typeof saveSel==='function')saveSel();refReturn=true;state='select';}
 
 // ---------- Efectos ----------
 const refFx=[];

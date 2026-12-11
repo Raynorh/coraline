@@ -1,3 +1,43 @@
+# Coraline v2.1.0 — Economía de crecimiento (Granja, Cuartel, Defensa y Árbol)
+
+## Principios
+- Todos los números de la economía están en una tabla central (`src/js/22-refugio-balance.js`) y hay un simulador (`node tools/economy-sim.js`).
+- Niveles hasta 20 (ayuntamiento, producciones, cuartel y entrenamiento de cada ratón). Lo primero es barato; luego todo crece de forma exponencial.
+- Almacén limitado por el nivel del ayuntamiento/cuartel y tope diario suave por recurso (100 % hasta 90, luego 50 %, 20 %, 5 %): jugar todo el día un solo minijuego ya no rompe la economía.
+- Si falta un recurso, los botones llevan a "🎮 Ir a jugar" el minijuego que lo da. Tocar cualquier recurso de arriba → "Quiero conseguir esto". También en la pestaña Recursos.
+- Experiencia y nivel de jugador (más nivel = más espacios en el mazo y queso inicial).
+- Acelerar con ✨ esencia (quita hasta el 50 % del tiempo restante; máximo 8 al día).
+
+## Granja
+- Las parcelas se COMPRAN (costo creciente). El ayuntamiento solo mejora producción y almacén.
+- Producción por material (agua, semillas, comida, madera, tela): no puede superar el nivel del ayuntamiento.
+- Se pueden comprar hasta 3 haciendas (cada una con su ayuntamiento, parcelas y producciones).
+- Cultivos y pozo mucho más lentos al inicio; crecen aunque cierres el juego.
+
+## Cuartel (antes Taller)
+- Una tarjeta por ratón con un botón principal que cambia: Reclutar / Entrenar / Recoger. "Otra copia" y "Fusionar" son secundarios.
+- Entrenar = sembrar: usa un cupo, tarda tiempo (se puede acelerar) y se recoge. Cupos y cuarteles extra se compran.
+- Cada copia = 3 puestos en el campo de la Defensa (una Élite vale 3 copias y una Real 9, así fusionar no te quita puestos).
+
+## Minijuegos
+- Recompensa por tramos de puntaje (5 tramos) según el juego y la dificultad. Fácil rinde menos; experto más.
+- Al terminar se ve el tramo logrado y cuánto falta para el siguiente.
+
+## Defensa
+- Más tiempo antes de la primera oleada y entre oleadas; las primeras oleadas no llenan todas las filas.
+- El queso del campo solo se recoge si hay un Recolector en esa fila.
+- Defiendes tus ayuntamientos: si pierdes, pierdes un % de recursos (con tope). Repetir un nivel paga la mitad.
+- Dificultad sin techo (más enemigos y más fuertes; variantes élite desde el nivel 31). Premios de hito (Élite cada 5 niveles, Real cada 10).
+- Se quitó cualquier mención a juegos externos en los textos.
+
+## Árbol del Mundo
+- Rocío: cada aporte devuelve recursos al instante aunque nadie más aporte.
+- La barra se puede llenar varias veces: cambia de color, se marca x2, x3… y sube el multiplicador de recompensas.
+
+## Datos
+- Modo desarrollador `?dev=1`: no sube nada a Supabase (para probar sin llenar la base de perfiles).
+- `docs/supabase_arbol_v2.0.sql` incluye la vista `tree_active`; `docs/supabase_limpieza_v2.1.sql` ayuda a borrar perfiles de prueba.
+
 # Coraline v2.0.0 — Refugio rehecho (Granja, Taller, Defensa estilo PvZ, Árbol del Mundo)
 
 ## Bloques

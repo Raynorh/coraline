@@ -21,7 +21,7 @@ function actNew(id){
  if(id==='nextlv'){bubbleLevel=Math.min(MAXLV,bubbleLevel+1);startPlay();return true;}
  if(id==='maplv'){state='map';setPowerBtns(false);setMusic('intro');return true;}
  if(id==='bp0'||id==='bp1'||id==='bp2'){const i=Number(id.slice(2));if(mode==='blocks'&&bpieces[i])bselected=i;return true;}
- if(id==='back'){state=state==='map'?'select':'menu';return true;}
+ if(id==='back'){if(refReturn&&state==='select'){refReturn=false;refEnter();state='mousehub';return true;}state=state==='map'?'select':'menu';return true;}
  if(['tL','tR','tD','tRot','tHard'].includes(id)){tPress(id);return true;}
  return false;}
 function card(x,y,w,h,sel,id){ctx.save();ctx.fillStyle=sel?'#3a1860':'#1c0d30';rr(x,y,w,h,16);ctx.fill();ctx.strokeStyle=sel?'#06d6a0':'#9b5de5';ctx.lineWidth=sel?4:2;if(sel){ctx.shadowColor='#06d6a0';ctx.shadowBlur=16;}ctx.stroke();ctx.restore();hits.push({x,y,w,h,id});}

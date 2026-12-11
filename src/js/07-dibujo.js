@@ -141,7 +141,9 @@ function overlay(title,sub,color,btns){ctx.fillStyle='rgba(7,5,14,.78)';ctx.fill
  if(state==='lose'){loseT++;const la=Math.min(1,loseT/36);drawMotherLose(la);drawBeldam(240,140,1,la);ctx.globalAlpha=la;txt('La Otra Madre: «Perdiste… ahora eres mía.»',240,212,'700 italic 16px Quicksand,sans-serif','#ff8eae');ctx.globalAlpha=1;}
  ctx.shadowColor=color;ctx.shadowBlur=22;txt(title,240,250,'900 34px "Cinzel Decorative",Georgia,serif',color);ctx.shadowBlur=0;
  sub.forEach((s,i)=>txt(s,240,300+i*26,'500 16px Quicksand,sans-serif','#eee'));
- if((state==='win'||state==='lose')&&lastMiniReward&&lastMiniReward.show){const ry=300+sub.length*26+4;ctx.fillStyle='rgba(6,214,160,.16)';rr(90,ry-18,300,30,15);ctx.fill();ctx.strokeStyle='#06d6a0';ctx.lineWidth=1.5;ctx.stroke();txt('🎁 Para tu Refugio: +'+refCostText(lastMiniReward.items),240,ry+2,'800 13px Quicksand,sans-serif','#8fe9c9');}
+ if((state==='win'||state==='lose')&&lastMiniReward&&lastMiniReward.show){const R=lastMiniReward,ry=300+sub.length*26+4,has=R.amount>0;ctx.fillStyle='rgba(6,214,160,.16)';rr(70,ry-18,340,46,15);ctx.fill();ctx.strokeStyle='#06d6a0';ctx.lineWidth=1.5;ctx.stroke();
+  txt(has?'🎁 Para tu Refugio: +'+refCostText(R.items)+'  ·  tramo '+R.tier+'/5':R.full?'🎁 Hoy ya juntaste mucho de este material':'🎁 Aún no llegas al primer tramo',240,ry+1,'800 13px Quicksand,sans-serif','#8fe9c9');
+  txt(R.next?'Próximo tramo: '+R.next+' puntos'+(R.throttled?'  ·  ⏳ rinde menos hoy':''):'¡Tramo máximo!'+(R.throttled?'  ·  ⏳ rinde menos hoy':''),240,ry+19,'700 10.5px Quicksand,sans-serif','#cdb6ea');}
  btns.forEach(([l,id],i)=>{const y=380+i*62,x=110,w=260,h=46,hv=mouseX>x&&mouseX<x+w&&mouseY>y&&mouseY<y+h;ctx.fillStyle=hv?'#4a1d78':'#2a1346';rr(x,y,w,h,23);ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.stroke();
   txt(l,240,y+30,'700 17px Quicksand,sans-serif','#fff');hits.push({x,y,w,h,id});});}
 
