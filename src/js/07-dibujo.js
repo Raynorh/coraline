@@ -41,6 +41,7 @@ function drawPalace(){const f=(x,y,w,h)=>ctx.fillRect(x,y,w,h);
  ctx.fillStyle='#ff8fb5';ctx.font='700 15px "Cinzel Decorative",Georgia,serif';ctx.textAlign='center';ctx.fillText('Pink Palace',240,743);}
 let FONT_MIN=0;const _fmC={};
 function fontMin(f){if(!FONT_MIN)return f;const k=FONT_MIN+f;let r=_fmC[k];if(r)return r;r=f.replace(/(\d+(?:\.\d+)?)px/,(m,n)=>(Math.max(+n,FONT_MIN)+'px'));return _fmC[k]=r;}
+function txtS(t,x,y,font,color,align){const m=FONT_MIN;FONT_MIN=0;txt(t,x,y,font,color,align);FONT_MIN=m;}
 function txt(t,x,y,font,color,align){ctx.font=fontMin(font);ctx.fillStyle=color;ctx.textAlign=align||'center';ctx.fillText(t,x,y);}
 function menuBtn(label,y,id,col){const x=100,w=280,h=46,hover=mouseX>x&&mouseX<x+w&&mouseY>y&&mouseY<y+h;
  ctx.fillStyle=hover?'#4a1d78':'#2a1346';rr(x,y,w,h,23);ctx.fill();ctx.strokeStyle=col||'#9b5de5';ctx.lineWidth=2.5;ctx.stroke();

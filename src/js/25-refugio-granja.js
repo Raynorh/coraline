@@ -117,7 +117,7 @@ function drawFarm(){
  ctx.fillStyle='rgba(120,255,200,.05)';for(let i=0;i<28;i++){ctx.fillRect(18+((i*97)%440),112+((i*61)%520),10,2);}
  ctx.strokeStyle='#b68a52';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(240,200);ctx.quadraticCurveTo(250,240,240,262);ctx.stroke();ctx.lineCap='butt';
  // haciendas (pestañas)
- ref.farm.haciendas.forEach((h,i)=>{const on=i===ref.farm.cur;rBtn(12+i*58,104,54,24,'🏡 '+(i+1),'rf:hac:'+i,{fs:11,r:9,sel:on,p:3});});
+ ref.farm.haciendas.forEach((h,i)=>{const on=i===ref.farm.cur;rBtn(12+i*104,104,100,26,'🏡 Hacienda '+(i+1),'rf:hac:'+i,{fs:11,r:9,sel:on,p:3});});
  drawHall(FARM_HALL.x,FARM_HALL.y,refFarmTier(),HC.hallPop);
  rHit(FARM_HALL.x-70,FARM_HALL.y-40,140,100,'rf:sheet',3);
  txt('Granja · Nivel '+HC.hall+(HC.hall>=REF_MAXL?' (máx.)':''),240,232,'800 12px Quicksand,sans-serif','#fff');
@@ -136,9 +136,9 @@ function drawFarm(){
   if(buy)ctx.setLineDash([6,4]);if(st.s==='ready'){ctx.shadowColor='#ffd166';ctx.shadowBlur=14+8*Math.sin(tick*.15);}ctx.stroke();ctx.restore();
   if(open){ctx.strokeStyle='rgba(0,0,0,.2)';ctx.lineWidth=2;for(let r=1;r<4;r++){ctx.beginPath();ctx.moveTo(x+8,y+r*14);ctx.lineTo(x+FARM_PLOT_W-8,y+r*14);ctx.stroke();}}
   if(st.s==='empty'){ctx.setLineDash([5,4]);ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.5;rr(x+10,y+10,FARM_PLOT_W-20,FARM_PLOT_H-20,8);ctx.stroke();ctx.setLineDash([]);txt('+',p.x,p.y+9,'900 26px Quicksand,sans-serif','rgba(255,255,255,.5)');txt('vacía',p.x,p.y+25,'700 9px Quicksand,sans-serif','rgba(255,255,255,.45)');}
-  else if(st.s==='grow'){drawPlant(st.crop,st.p,p.x,p.y-4,false);ctx.fillStyle='rgba(0,0,0,.6)';rr(x+8,y+FARM_PLOT_H-12,FARM_PLOT_W-16,7,3);ctx.fill();ctx.fillStyle='#8fe9c9';rr(x+8,y+FARM_PLOT_H-12,Math.max(3,(FARM_PLOT_W-16)*st.p),7,3);ctx.fill();txt(REF_CROPS[st.crop].n+' · '+refFmtTime(st.left),p.x,y+10,'800 9.5px Quicksand,sans-serif','#fff');}
+  else if(st.s==='grow'){drawPlant(st.crop,st.p,p.x,p.y-4,false);ctx.fillStyle='rgba(0,0,0,.6)';rr(x+8,y+FARM_PLOT_H-12,FARM_PLOT_W-16,7,3);ctx.fill();ctx.fillStyle='#8fe9c9';rr(x+8,y+FARM_PLOT_H-12,Math.max(3,(FARM_PLOT_W-16)*st.p),7,3);ctx.fill();txt(REF_CROPS[st.crop].n,p.x,y+12,'800 11px Quicksand,sans-serif','#fff');txtS(refFmtTime(st.left),p.x,y+FARM_PLOT_H-15,'800 9.5px Quicksand,sans-serif','#e9ffe9');}
   else if(st.s==='ready'){drawPlant(st.crop,1,p.x,p.y-4,true);txt('¡LISTO!',p.x,y+11,'900 11px Quicksand,sans-serif','#ffe38f');txt('❗',x+FARM_PLOT_W-10,y+8,'16px sans-serif','#fff');}
-  else if(st.s==='buy'){const c=balParcelCost(HC.own),ok=refCan(c);txt('🔒 Comprar',p.x,p.y-6,'900 11px Quicksand,sans-serif','#ffd166');txt(refCostText(c),p.x,p.y+10,'700 8.5px Quicksand,sans-serif',ok?'#8fe9c9':'#ff9eae');txt('parcela nº '+(HC.own+1),p.x,p.y+24,'700 8.5px Quicksand,sans-serif','#9ec9b8');}
+  else if(st.s==='buy'){const c=balParcelCost(HC.own),ok=refCan(c);txt('🔒 Comprar',p.x,p.y-6,'900 11px Quicksand,sans-serif','#ffd166');{const pr=refCostText(c).split(' · ');txtS(pr.slice(0,2).join(' '),p.x,p.y+8,'700 9px Quicksand,sans-serif',ok?'#8fe9c9':'#ff9eae');if(pr[2])txtS(pr[2],p.x,p.y+20,'700 9px Quicksand,sans-serif',ok?'#8fe9c9':'#ff9eae');}}
   else txt('🔒',p.x,p.y+6,'20px sans-serif','#9ec9b8');
   rHit(x,y,FARM_PLOT_W,FARM_PLOT_H,'rf:plot:'+i);}
  // semillas disponibles

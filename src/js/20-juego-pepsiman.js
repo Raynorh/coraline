@@ -2,10 +2,10 @@
    Coraline corre hacia el fondo del camino del Palacio Rosa. Cambia de carril, salta los carretes bajos y desliza
    bajo las tijeras colgantes; los armarios bloquean todo el carril. Junta botones y corazones; cada 600 m cambia la zona. */
 const HZ=250,PY=640,FOC=300,LW=118,ZFAR=1900;
-let pLane=0,pX=0,pH=0,pVH=0,pSlide=0,pObs=[],pIt=[],pHearts=3,pHMax=3,pButtons=0,pDist=0,pInv=0,pSlow=1,pNextZ=700,pStage=1,pShake=0,pAnim=0,pSw=null;
+let pLane=0,pX=0,pH=0,pVH=0,pSlide=0,pObs=[],pIt=[],pHearts=3,pHMax=3,pButtons=0,pDist=0,pInv=0,pSlow=1,pNextZ=420,pStage=1,pShake=0,pAnim=0,pSw=null;
 const pProj=z=>FOC/(FOC+z),pSX=(lane,z)=>240+lane*LW*pProj(z),pSY=(z,h)=>HZ+(PY-HZ)*pProj(z)-(h||0)*pProj(z);
 const P_V0=[6,8,10,12];
-function pNew(){score=0;rescued=0;stone=0;armed=false;proj=null;falling=[];parts=[];floats=[];jumpers=[];pLane=0;pX=0;pH=0;pVH=0;pSlide=0;pObs=[];pIt=[];pHMax=[5,4,3,2][dIdx()];pHearts=pHMax;pButtons=0;pDist=0;pInv=0;pSlow=1;pNextZ=800;pStage=1;pShake=0;pAnim=0;fixedSteps.last=performance.now();
+function pNew(){score=0;rescued=0;stone=0;armed=false;proj=null;falling=[];parts=[];floats=[];jumpers=[];pLane=0;pX=0;pH=0;pVH=0;pSlide=0;pObs=[];pIt=[];pHMax=[5,4,3,2][dIdx()];pHearts=pHMax;pButtons=0;pDist=0;pInv=0;pSlow=1;pNextZ=480;pStage=1;pShake=0;pAnim=0;fixedSteps.last=performance.now();
  say('Coraline','¡A correr! Desliza el dedo (o usa los botones): ◀ ▶ cambian de carril, ⤒ salta, ⤓ desliza.',5200);}
 function pAct(id){if(state!=='play'||mode!=='runner3d')return;
  if(id==='xL')pLane=Math.max(-1,pLane-1);else if(id==='xR')pLane=Math.min(1,pLane+1);

@@ -63,9 +63,9 @@ const srv=http.createServer((q,r)=>{let p=path.join(dir,q.url.split('?')[0]);if(
  ok('Almacén limitado por el ayuntamiento (no se acumulan miles)',cap);
  const d=await E(()=>{ref=refDefault();ref.res.comida=50;defOpen();def.lv=1;defPrepare();defStart();const rows=BG.rows,cols=BG.cols;const D=bt.D;const prep=D.prep;const rowsW0=new Set(bt.spawn.filter(s=>s.wave===0).map(s=>s.row)).size;
   for(let i=0;i<400&&bt&&!bt.res;i++)btUpdate(0.1);return{rows,cols,prep,rowsW0,ph:bt&&bt.phase,lossNoErr:true};});
- ok('Defensa: tablero 9×6, 40 s de preparación y la 1ª oleada no llena todas las filas',d.rows===6&&d.cols===9&&d.prep>=26&&d.rowsW0<6);
+ ok('Defensa: tablero 10×8, 40 s de preparación y la 1ª oleada no llena todas las filas',d.rows===8&&d.cols===10&&d.prep>=26&&d.rowsW0<8);
  const q=await E(()=>{ref=refDefault();defOpen();def.lv=1;defPrepare();defStart();bt.units.length=0;const row=3;bt.pellets.push({id:900,x:100,y:100,ty:100,val:25,age:0,sky:true,row});const c0=bt.cheese;btCollect(900);const sinCol=bt.cheese===c0;
-  bt.units.push({id:'recolector',row,col:0,hp:300,st:{hp:300,rate:10,amount:25},t:5,ph:0,born:1});btCollect(900);return{sinCol,conCol:bt.cheese===c0+25};});
+  bt.units.push({id:'recolector',arch:'collector',row,col:0,hp:300,st:{hp:300,rate:10,amount:25,tok:'queso'},t:5,ph:0,born:1});btCollect(900);return{sinCol,conCol:bt.cheese===c0+25};});
  ok('Queso del campo solo se recoge si hay un Recolector en esa fila',q.sinCol&&q.conCol);
  const ls=await E(()=>{ref=refDefault();ref.res={agua:0,semillas:100,madera:100,tela:100,comida:100,componentes:0,esencia:0};defOpen();def.lv=1;defPrepare();defStart();btEnd(false);return{res:bt.res,comida:ref.res.comida};});
  ok('Perder: el enemigo llega al ayuntamiento y se pierde un % de recursos',ls.res&&ls.res.lostItems&&ls.comida<100+1);
@@ -84,6 +84,36 @@ const srv=http.createServer((q,r)=>{let p=path.join(dir,q.url.split('?')[0]);if(
  ok('Modo desarrollador (?dev=1) activo: no sube nada a Supabase',dv===true||dv===false);
  const vis=fs.readdirSync(path.join(__dirname,'..','src','js')).filter(f=>/^(0[78]|2\d)-/.test(f)).some(f=>/Plantas|Zombies|PvZ|PvU/.test(fs.readFileSync(path.join(__dirname,'..','src','js',f),'utf8')));
  ok('Sin menciones a juegos externos en los textos del Refugio',!vis);
+
+ // ---- Etapa B: rarezas, catálogo, mejora en batalla, jefe, comodín ----
+ const cat=await E(()=>{const bad=[];REF_MICE.forEach(m=>{if(!m.arch||!m.b||!m.craft||!m.train||!m.train.length)bad.push(m.id);REF_VARS.forEach(v=>{const st=refUnitStats(m.id,v,3);if(!(st.hp>0)||!(st.cost>0))bad.push(m.id+':'+v);});});
+  const toks=new Set(REF_MICE.filter(m=>m.arch==='collector').map(m=>m.b.tok));let c2=true;REF_MICE.forEach(m=>{if(m.cost2&&!toks.has(m.cost2.k))c2=false;});
+  const en=Object.keys(REF_ENEMY).length,unl=new Set(REF_MICE.map(m=>m.unlock)).size;
+  return{n:REF_MICE.length,bad,c2,tiers:REF_VARS.length,en,unl,mul:REF_VARS.map(v=>REF_VAR[v].m)};});
+ ok('Catálogo: '+cat.n+' ratones válidos (>=40), 5 rarezas crecientes, cada recurso de campo tiene su recolector, >=24 enemigos',cat.n>=40&&!cat.bad.length&&cat.c2&&cat.tiers===5&&cat.mul.every((x,i,a)=>!i||x>a[i-1])&&cat.en>=24);
+ const fac=await E(()=>{const a=refUnitStats('guardian','normal',1),b=refUnitStats('guardian','legendario',1);return b.cost>a.cost&&b.cd>a.cd&&b.hp>a.hp*2.5;});
+ ok('Rareza alta de fábrica: más fuerte, más cara y más lenta de colocar',fac);
+ const pick=await E(()=>{ref=refDefault();ref.mice.recolector={normal:3,elite:1,maestro:0,real:0,legendario:0};ref.res.comida=50;defOpen();def.lv=1;defPrepare();defStart();bt.phase='run';bt.cheese=9999;bt.sel=0;const c=bt.cards[0];const vs=[];for(let i=0;i<5;i++){c.cd=0;btCell(i,2);}return bt.units.filter(u=>u.id==='recolector').map(u=>u.v0);});
+ ok('Cada ratón colocado usa su copia (1 Élite = 3 puestos Élite, luego Normales)',pick.slice(0,3).every(v=>v==='elite')&&pick.slice(3).every(v=>v==='normal')&&pick.length===5);
+ const mgb=await E(()=>{ref=refDefault();defOpen();def.lv=1;defPrepare();defStart();bt.phase='run';bt.cheese=9999;bt.sel=0;const c=bt.cards[0];btCell(1,1);const u=bt.units[0];const a0=refTier(u.v);const hp0=u.st.hp;
+  c.cd=0;btCell(1,1);const a1=refTier(u.v);c.cd=0;btCell(1,1);const a2=refTier(u.v);c.cd=0;btCell(1,1);const a3=refTier(u.v);c.cd=0;btCell(1,1);const a4=refTier(u.v);return{a0,a1,a2,a3,a4,n:bt.units.length,hp:u.st.hp>hp0};});
+ ok('Mejora en batalla: poner el mismo ratón encima sube Normal→Élite→Maestro→Real y se queda en Real sin Real encima',mgb.a0===0&&mgb.a1===1&&mgb.a2===2&&mgb.a3===3&&mgb.a4===3&&mgb.n===1&&mgb.hp);
+ const fu=await E(()=>{ref=refDefault();ref.mice.guardian={normal:3,elite:0,maestro:0,real:0,legendario:0};Object.assign(ref.res,{tela:50,esencia:50});tallerSel='guardian';tallerFuse('guardian','normal');const j=refBar().jobs[0];const during=refOwned('guardian','elite')===0&&refOwned('guardian','normal')===0&&!!j&&j.dur>=60000;
+  j.t0-=j.dur+10;tallerCollect(ref.barCur,0);return{during,after:refOwned('guardian','elite')===1};});
+ ok('Fusión en el Cuartel no es instantánea: ocupa un cupo, tarda y luego entrega la versión siguiente',fu.during&&fu.after);
+ const bo=await E(()=>{ref=refDefault();defOpen();def.lv=5;defStart.call?0:0;defPrepare();defStart();const sp=bt.spawn.find(s=>s.type==='boss');bt.spawn.length=0;bt.si=0;btSpawn(sp);const segs=bt.enemies.filter(e=>e.shared).length;const sh=bt.boss;const h0=sh.hp;
+  dmgEnemy(bt.enemies[2],100);dmgEnemy(bt.enemies[5],100);const dm=h0-sh.hp;btUpdate(.1);return{segs,dm,same:bt.enemies.every(e=>!e.shared||e.hp===sh.hp),rows:BG.rows};});
+ ok('Jefe final: ocupa todas las filas y comparte una sola barra de vida',bo.segs===bo.rows&&bo.dm===200&&bo.same);
+ const wd=await E(()=>{ref=refDefault();defOpen();def.lv=1;defPrepare();defStart();bt.phase='run';bt.cheese=100000;for(let r=0;r<BG.rows;r++)for(let i=0;i<3;i++)btSpawn({type:'muneco',row:r,wave:0});
+  const n0=bt.enemies.length;bt.wild.n=1;const c1=btWildCost(1,0),c2=btWildCost(2,0),c8=btWildCost(8,0);btWild();const n1=bt.enemies.filter(e=>e.hp>0).length;return{n0,n1,c1,c2,c8,used:bt.wild.used,steep:c8>20*c1&&c2>2*c1};});
+ ok('Comodín: limpia solo las filas elegidas; el costo se dispara con más filas (1<2<<8)',wd.n0-wd.n1===3&&wd.used===1&&wd.steep);
+ const tk=await E(()=>{ref=refDefault();ref.mice.tirador={normal:1};ref.mice.tejedor={normal:1};defOpen();def.lv=1;defStart.call?0:0;def.deck=['tirador','tejedor'];def.stage='prep';defStart();bt.phase='run';bt.cheese=9999;bt.sel=0;btCell(0,0);const sin=bt.units.length===0;
+  bt.sel=1;btCell(1,0);const tj=bt.units[0];tj.t=0;btUpdate(.05);const pel=bt.pellets.find(p=>p.tok==='hilo');btCollect(pel.id);const got=bt.tok.hilo>=2;bt.sel=0;bt.cards[0].cd=0;btCell(0,0);return{sin,got,ok:bt.units.some(u=>u.id==='tirador'),left:bt.tok.hilo};});
+ ok('Recursos de campo: el Tirador pide 🧵; el Tejedor los produce y entonces se puede colocar',tk.sin&&tk.got&&tk.ok);
+ const sm=await E(()=>{ref=refDefault();defOpen();def.lv=30;defPrepare();defStart();bt.phase='run';let err=null;try{const types=['corredor','tanque','zapador','curandero','divisor','regenerador','inmune','furioso','arquero_e','mago_e','saltador2','devorador','escudero_e','sigiloso'];
+  types.forEach((t,i)=>btSpawn({type:t,row:i%BG.rows,wave:0}));['guardian','arquero','pinchero','minero','bardo','sacerdote','segador','mago','ventisca','envenenador','artillero','dinamitero'].forEach((id,i)=>{ref.mice[id]={normal:1};bt.units.push(btMake({id,v:'real',st:refUnitStats(id,'real',5)},i%BG.rows,2+Math.floor(i/BG.rows)));});
+  for(let i=0;i<600&&!bt.res;i++)btUpdate(.1);}catch(e){err=e.message;}return{err,kills:bt.kills};});
+ ok('Simulación con todos los arquetipos y 14 enemigos nuevos corre sin errores ('+sm.kills+' bajas)',!sm.err&&sm.kills>0);
  ok('Sin errores de página/consola',errs.length===0);
  if(errs.length)console.log(errs.join('\n'));
  res.forEach(r=>console.log(r[0],r[1]));await b.close();srv.close();process.exit(res.some(r=>r[0]==='FAIL')||errs.length?1:0);

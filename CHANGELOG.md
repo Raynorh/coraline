@@ -1,5 +1,19 @@
 # Coraline v2.1.0 — Economía de crecimiento (Granja, Cuartel, Defensa y Árbol)
 
+## v2.2.0 — Etapa B: ejército y campo
+- 5 rarezas: Normal, Élite, Maestro, Real, Legendario (brillo y emblema propios). De fábrica, a más rareza: más fuerte, más queso y más tiempo para volver a colocar.
+- Mejora dentro de la batalla: un ratón del mismo tipo puesto encima de otro lo sube de versión (hasta Real; Legendario solo con un Real encima).
+- Fusión en el Cuartel con tiempo: 3 iguales dan 1 de la versión siguiente, ocupan un cupo y tardan (8 min a 3 h según rareza).
+- 43 ratones (34 nuevos) con arquetipos: recolector, cuerpo a cuerpo, muro, tirador, artillería, niebla, curandero, aura, trampa, bomba.
+- Recursos de campo 🧵 hilo, 🫧 burbujas, 🪵 leña, 💡 luz: los producen recolectores nuevos y los piden los ratones avanzados.
+- 17 enemigos nuevos (corredor, acorazado, zapador, curandero, remendado, musgo, hielo, furioso, arquero, hechicero, acróbata, devorador, escudero, sigiloso…).
+- Campo de 10×8; más enemigos y más vida.
+- Jefe final cada 5 niveles: ocupa todas las filas y comparte una sola barra de vida.
+- Comodín de limpieza de filas: 1, 2, 3, 4 o todas; el costo sube mucho con las filas y con cada uso (máx. 3).
+- Cuartel y mazo con páginas para tantos ratones; tabla de las 5 versiones con imagen.
+- Corredor 3D: primer obstáculo más pronto con el nuevo arranque lento.
+- Botón de ayuda en la batalla.
+
 ## v2.1.1
 - Defensa: cada ratón colocado usa una copia concreta (Real > Élite > Normal; cada copia da 3 puestos). Antes la mejor versión se aplicaba a todos.
 - Cuartel: botón "¿Qué hace cada versión?" con vida, daño, costo y producción de Normal/Élite/Real; cupos rotulados ("vacío / entrena").
