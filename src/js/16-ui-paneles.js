@@ -49,7 +49,7 @@ function openProfileView(){if(!profile){openProfiles();return;}
  const created=profile.createdAt?new Date(profile.createdAt).toLocaleDateString('es-CL'):'';
  $('pv-body').innerHTML='<div class="pv-name">👤 '+esc(profile.nickname)+'</div><div class="pv-sub">'+(created?'Jugando desde '+created:'')+'</div>'+
   (isCarolinaProfile()?'<div class="pv-badge">💛 Perfil especial activo</div>':'')+
-  '<h3 style="color:#06d6a0;margin:12px 0 4px;font-size:15px">Mis mejores puntajes</h3>'+rows.join('')+
+  '<div class="pv-row"><span>⭐ Puntos acumulados (revivir en Bloques cuesta el 5%)</span><span>'+accPts().toLocaleString('es-CL')+'</span><span></span></div><h3 style="color:#06d6a0;margin:12px 0 4px;font-size:15px">Mis mejores puntajes</h3>'+rows.join('')+
   '<p class="muted" style="margin-top:8px">'+(SB.on()?'Tus puntajes se envían al ranking compartido (☁️ Puntajes → ver todos los jugadores). La posición de aquí es entre los jugadores de este dispositivo.':'La posición se calcula entre los jugadores de este dispositivo. Conecta Supabase en ⚙️ Configuración para compartir el ranking.')+'</p>';
  $('pv-special').style.display=isCarolinaProfile()?'none':'block';showPanel('profile-view',true);}
 $('pv-close').onclick=()=>showPanel('profile-view',false);

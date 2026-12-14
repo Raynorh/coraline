@@ -9,7 +9,7 @@ const srv=http.createServer((q,r)=>{let p=path.join(dir,q.url.split('?')[0]);if(
  const res=[];const ok=(n,c)=>res.push([c?'OK  ':'FAIL',n]);
  const E=(f,a)=>pg.evaluate(f,a);
  await pg.addInitScript(()=>{localStorage.setItem('cor_diff','experto');});
- await pg.goto(url);await pg.waitForTimeout(500);await pg.mouse.click(240,380);await pg.fill('#profile-name','Ana');await pg.click('#profile-create');await pg.waitForTimeout(200);
+ await pg.addInitScript(()=>{window.__noRsm=true;});await pg.goto(url);await pg.waitForTimeout(500);await pg.mouse.click(240,380);await pg.fill('#profile-name','Ana');await pg.click('#profile-create');await pg.waitForTimeout(200);
  // ---------- 2) dificultades ----------
  ok('migración cor_diff: Experto antiguo pasa a Difícil',await E(()=>diff==='dificil'));
  ok('3 dificultades: Fácil<Medio<Difícil en velocidad Tetris y Snake',await E(()=>DIFF_KEYS.length===3&&DIFF.facil.t>DIFF.normal.t&&DIFF.normal.t>DIFF.dificil.t&&DIFF.facil.sv>DIFF.normal.sv&&DIFF.normal.sv>DIFF.dificil.sv));

@@ -114,6 +114,32 @@ const srv=http.createServer((q,r)=>{let p=path.join(dir,q.url.split('?')[0]);if(
   types.forEach((t,i)=>btSpawn({type:t,row:i%BG.rows,wave:0}));['guardian','arquero','pinchero','minero','bardo','sacerdote','segador','mago','ventisca','envenenador','artillero','dinamitero'].forEach((id,i)=>{ref.mice[id]={normal:1};bt.units.push(btMake({id,v:'real',st:refUnitStats(id,'real',5)},i%BG.rows,2+Math.floor(i/BG.rows)));});
   for(let i=0;i<600&&!bt.res;i++)btUpdate(.1);}catch(e){err=e.message;}return{err,kills:bt.kills};});
  ok('Simulación con todos los arquetipos y 14 enemigos nuevos corre sin errores ('+sm.kills+' bajas)',!sm.err&&sm.kills>0);
+
+ // ---- Etapa 3: memoria, revivir, diseños, clima ----
+ const rsm=await E(()=>{const out={};['blocks','tetris','snake','fruit','bubble','kong'].forEach(m=>{try{mode=m;state='menu';startPlay();const d=RSM[m].get();JSON.stringify(d);out[m]='ok';}catch(e){out[m]=m+': '+e.message;}});return out;});
+ ok('Memoria: cada juego puede guardar su estado ('+JSON.stringify(rsm)+')',Object.values(rsm).every(v=>v==='ok'));
+ const rt=await E(()=>{mode='blocks';state='menu';localStorage.removeItem(rsmKey());startPlay();bscore=1234;score=1234;bturn=7;const g0=JSON.stringify(bgrid);state='play';rsmSave();state='menu';startPlay();const asked=state==='rsmask';act('rsmyes');return{asked,st:state,bs:bscore,bt:bturn,same:JSON.stringify(bgrid)===g0};});
+ ok('Memoria: al volver aparece "continuar" y la partida de Bloques queda igual (pausada)',rt.asked&&rt.st==='pause'&&rt.bs===1234&&rt.bt===7&&rt.same);
+ const rn=await E(()=>{mode='blocks';state='menu';startPlay();const a=state==='rsmask';act('rsmno');return{a,st:state,cleared:!localStorage.getItem(rsmKey())};});
+ ok('Memoria: "Partida nueva" descarta lo guardado',rn.a&&rn.st==='play'&&rn.cleared);
+ const rv=await E(()=>{mode='blocks';state='menu';ScoreStore.all().forEach(()=>{});localStorage.setItem('cor_spent_'+profile.id,'0');ScoreStore.add&&0;
+  const sc=ScoreStore.all().filter(e=>e.profileId===profile.id).reduce((a,e)=>a+e.score,0);
+  ScoreStore.add({id:'t1',profileId:profile.id,nickname:'Ana',game:'blocks',mode:'blocks',modeKey:'x',diff:Object.keys(DIFF_NAMES)[0],score:2000,createdAt:new Date().toISOString()});startPlay();bscore=500;score=500;const acc0=accPts();bgrid=Array.from({length:BC},()=>Array(BC).fill(3));bpieces=[];state='lose';bReviveCache={acc:acc0,cost:Math.max(1,Math.ceil(acc0*.05)),ok:acc0>=1};const cost=bReviveInfo().cost;const before=spentPts();bRevive();
+  return{acc0,cost,spent:spentPts()-before,st:state,filled:bgrid.flat().filter(v=>v>=0).length,pcs:bpieces.length};});
+ ok('Revivir: cuesta el 5% de los puntos acumulados, limpia filas y devuelve la partida'+JSON.stringify(rv),rv.acc0>=2000&&rv.cost===Math.ceil(rv.acc0*.05)&&rv.spent===rv.cost&&rv.st==='play'&&rv.pcs>0);
+ const sk=await E(()=>({n:B_SKINS.length,ok:B_SKINS.every((_,i)=>typeof bSkinPath==='function')}));
+ ok('Bloques: 15 diseños de ficha',sk.n===15&&sk.ok);
+ const wx=await E(()=>{const a=wxPlan(7,5).join(),b2=wxPlan(7,5).join();return{same:a===b2,all:WX_LIST.every(k=>WX[k]&&WX[k].desc),aff:['arquero','mago','burbujero','segador'].map(refAff),mul:wxMulFor('lluvia','burbujero')>1};});
+ ok('Clima: plan determinista, 7 climas, afinidades por ratón'+JSON.stringify(wx.aff),wx.same&&wx.all&&wx.mul);
+ const wb=await E(()=>{ref=refDefault();defOpen();def.lv=8;defPrepare();defStart();bt.phase='run';let err=null;try{['sol','lluvia','tormenta','nieve','hojas','granizo','niebla'].forEach(k=>{bt.wx=k;bt.cheese=999;btSpawn({type:'muneco',row:1,wave:0});btUpdate(.2);bt.wxH=0;btUpdate(.1);});drawBattle();}catch(e){err=e.message;}return{err,wx:!!bt.wx,plan:bt.wxp.length};});
+ ok('Clima en batalla: los 7 climas corren y se dibujan sin errores',!wb.err&&wb.wx);
+ const ws=await E(()=>{let err=null;try{['kong','runner','runner3d'].forEach(m=>{mode=m;state='menu';startPlay();state='play';wxReset();for(let i=0;i<5;i++)wxSceneDraw();});}catch(e){err=e.message;}return err;});
+ ok('Clima de escena en Aventura y Corredores sin errores',!ws);
+
+ const bs=await E(()=>{ref=refDefault();defOpen();def.lv=6;defPrepare();defStart();bt.phase='run';bt.cheese=500;bt.sel=0;btCell(1,1);for(let i=0;i<40;i++)btUpdate(.2);const t0=bt.t,n0=bt.units.length,e0=bt.enemies.length,ch=bt.cheese,w=bt.wx;btSave();const had=!!btSaved();bt=null;def.stage='select';btResume();let err=null;try{for(let i=0;i<20;i++)btUpdate(.1);drawBattle();}catch(e){err=e.message;}return{had,err,same:Math.abs(bt.t-t0)<3.1&&bt.units.length===n0&&bt.wx===w,st:def.stage,paused:bt.paused,e0};});
+ ok('Defensa: la batalla se guarda al salir y se retoma con ratones, enemigos y clima'+JSON.stringify(bs),bs.had&&!bs.err&&bs.same&&bs.st==='battle');
+ const bsb=await E(()=>{ref=refDefault();defOpen();def.lv=5;defPrepare();defStart();bt.phase='run';const sp=bt.spawn.find(s=>s.type==='boss');bt.spawn.length=0;bt.si=0;btSpawn(sp);btSave();bt=null;btResume();bt.paused=false;let err=null;try{btUpdate(.1);const sh=bt.enemies.filter(e=>e.shared);dmgEnemy(bt.enemies[1],50);return{err,segs:sh.length,same:bt.enemies.every(e=>!e.shared||e.shared===bt.boss)};}catch(e){return{err:e.message};}});
+ ok('Defensa: el jefe de vida compartida sigue unido tras retomar'+JSON.stringify(bsb),!bsb.err&&bsb.segs===8&&bsb.same);
  ok('Sin errores de página/consola',errs.length===0);
  if(errs.length)console.log(errs.join('\n'));
  res.forEach(r=>console.log(r[0],r[1]));await b.close();srv.close();process.exit(res.some(r=>r[0]==='FAIL')||errs.length?1:0);

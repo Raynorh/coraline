@@ -38,13 +38,14 @@ function migrateScoresV3(){try{if(localStorage.getItem('coraline_scores_migrated
   l.push({id:newId(),profileId:v.profileId||LEGACY_PROFILE_ID,nickname:String(v.name||'Jugador').slice(0,18),game:m[0],mode:m[1],diff:'normal',score:Number(v.score)||0,level:null,createdAt:'',dateLabel:String(v.date||''),legacyKey:lk});});
  ScoreStore.save(l);localStorage.setItem('coraline_scores_migrated_v3','1');}catch(e){}}
 migrateScoresV3();
-function recordScore(extra){if(scoreRecorded)return;scoreRecorded=true;const sc=Math.floor(Number(score)||0);if(sc<=0)return;try{mouseRewardFromMinigame(mode,sc,diff);}catch(_){ }
+function recordScore(extra){if(scoreRecorded)return;scoreRecorded=true;rsmClear();const sc=Math.floor(Number(score)||0);if(sc<=0)return;try{mouseRewardFromMinigame(mode,sc,diff);}catch(_){ }
  {const e=Object.assign({id:newId(),profileId:profile?profile.id:LEGACY_PROFILE_ID,nickname:profile?profile.nickname:'Jugador',game:mode,mode:modeKey(),diff:diff,score:sc,level:null,createdAt:new Date().toISOString()},extra||{});ScoreStore.add(e);try{SB.add(e);}catch(_){}}}
 function modeLabel(){const G=GAMES[mode];return G?G.n+' · '+G.modes[modeKey()]:mode;}
 // Texto de la pantalla de derrota según el modo.
 function loseLines(){
  const pts='⭐ '+Math.floor(score).toLocaleString('es-CL')+' puntos';
- if(mode==='snake'||mode==='blocks')return[pts];
+ if(mode==='blocks'){const inf=bReviveCache&&state==='lose'&&!scoreRecorded?bReviveCache:null;return inf?[pts,'Puntos acumulados: '+inf.acc.toLocaleString('es-CL'),'Revivir cuesta el 5%: '+inf.cost.toLocaleString('es-CL')+' pts (te quedan '+inf.left+' revivires en esta partida)']:[pts];}
+ if(mode==='snake')return[pts];
  if(mode==='fruit')return[fMerges+' fusiones',pts];
  if(mode==='tetris'&&tetrisMode==='classic')return[pts,'📏 '+tlines+' líneas · nivel '+tlevel];
  if(mode==='tetris')return['Rescataste '+savedTotal+' ratoncitos en total',pts];

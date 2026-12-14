@@ -33,7 +33,7 @@ let bTime=0,bBest=0,bHints=1,bSwaps=1,bShapeJokers=1,bHintTarget=null,bPressure=
 // Mejor puntaje previo de este perfil en Bloques (para el reto "a punto de superar el récord").
 function bBestScore(){try{const list=JSON.parse(localStorage.getItem('coraline_scores_v2')||'[]');return list.filter(v=>v&&v.mode==='Bloques'&&(!profile||v.profileId===profile.id)).reduce((m,v)=>Math.max(m,Number(v.score)||0),0);}catch(e){return 0;}}
 const B_START=[0,0,8,6];// bloque inicial: Experto tiene menos clutter que Difícil para mantener apertura estratégica
-function bNew(){bgrid=Array.from({length:BC},()=>Array(BC).fill(-1));for(let k=0;k<B_START[dIdx()];k++){let t=0,x,y;do{x=ri(BC);y=ri(BC);t++;}while(t<40&&bgrid[y][x]!==-1);bgrid[y][x]=ri(7);}bselected=-1;bscore=0;bturn=0;bRescueUsed=false;bcombo=0;bBestCombo=0;bNoClear=0;bdragging=false;bdragMoved=false;bdragStart=null;bpreview=null;bPops.length=0;
+function bNew(){bRevives=0;bgrid=Array.from({length:BC},()=>Array(BC).fill(-1));for(let k=0;k<B_START[dIdx()];k++){let t=0,x,y;do{x=ri(BC);y=ri(BC);t++;}while(t<40&&bgrid[y][x]!==-1);bgrid[y][x]=ri(7);}bselected=-1;bscore=0;bturn=0;bRescueUsed=false;bcombo=0;bBestCombo=0;bNoClear=0;bdragging=false;bdragMoved=false;bdragStart=null;bpreview=null;bPops.length=0;
  bTime=0;bBest=bBestScore();bHints=1;bSwaps=1;bShapeJokers=1;bHintTarget=null;bPressure=0;bPressureMsg=false;bSkin=0;bJokerPicker=false;
  score=0;rescued=0;stone=0;armed=false;proj=null;falling=[];parts=[];floats=[];jumpers=[];clearTimeout(endTimer);endTimer=null;bpieces=bDeal();
  say('Coraline',bBest>0?'Tu récord es '+bBest.toLocaleString('es-CL')+'. ¡Vamos a superarlo!':'Arrastra los botones al tablero. Completa líneas y encadena combos.',3600);}
@@ -108,7 +108,7 @@ function bPlace(piece,x,y){
   bPops.push({big:multiplier>1?'COMBO x'+multiplier:'¡LÍNEA!',sub:(lines>1?LN[Math.min(lines,16)]+' · '+lines+' líneas · ':'')+(bcombo>1?'racha '+bcombo+' · ':'')+'+'+gained.toLocaleString('es-CL'),life:84,max:84,hot:multiplier>=4,lines:lines});
   say('Coraline',lines>=3?'¡'+lines+' líneas de golpe! ¡Increíble!':bcombo>=3?'¡Eso fue increíble! ¡Sigue el combo!':'¡Línea despejada! ¡Buen trabajo!',1800);
   SFX.pop(Math.min(4,lines));
-  if(bgrid.every(r=>r.every(v=>v===-1))){bscore+=800;bSkin=(bSkin+1)%4;floats.push({x:240,y:380,txt:'¡TABLERO LIMPIO! +800 · NUEVO DISEÑO',c:'#8fe9c9',life:110});say('Coraline','¡Has vaciado el tablero! Los botones brillan con un nuevo diseño.',3200);}
+  if(bgrid.every(r=>r.every(v=>v===-1))){bscore+=800;bSkin=(bSkin+1)%B_SKINS.length;floats.push({x:240,y:380,txt:'¡TABLERO LIMPIO! +800 · NUEVO DISEÑO',c:'#8fe9c9',life:110});say('Coraline','¡Has vaciado el tablero! Los botones brillan con un nuevo diseño.',3200);}
   if(bcombo%4===0){bHints++;say('Gato Negro','¡Racha x'+bcombo+'! Ganaste otra 💡 pista.',2600);}
  }else{bNoClear++;if(bNoClear>=3&&bcombo>0){bcombo=0;bNoClear=0;say('Gato Negro','Se acabó la racha… ¡empieza otra!',1600);}}
  bpieces[bselected]=null;bselected=-1;bdragging=false;bpreview=null;bHintTarget=null;bturn++;score=bscore;bUpdatePressure();
@@ -122,7 +122,31 @@ function bPlace(piece,x,y){
  }
  return true;}
 function bPieceBounds(p){return{w:Math.max(...p.cells.map(a=>a[0]))+1,h:Math.max(...p.cells.map(a=>a[1]))+1};}
-function bDrawButtonCell(x,y,color,alpha=1,scale=0.82){ctx.save();ctx.globalAlpha=alpha==null?1:alpha;const col=COLORS[color]||COLORS[0];if(blocksStyle==='square'){const s=BS*scale;ctx.fillStyle='rgba(0,0,0,.35)';rr(x-s/2+1.5,y-s/2+2,s,s,2);ctx.fill();ctx.fillStyle=col.b;rr(x-s/2,y-s/2,s,s,2);ctx.fill();ctx.fillStyle=col.f;rr(x-s/2+4,y-s/2+4,s-8,s-8,1);ctx.fill();ctx.fillStyle='#1b1020';[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{ctx.beginPath();ctx.arc(x+a*s*.18,y+b*s*.18,Math.max(1.2,s*.06),0,TAU);ctx.fill();});ctx.strokeStyle='#f3e9d2';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x-s*.16,y-s*.16);ctx.lineTo(x+s*.16,y+s*.16);ctx.moveTo(x+s*.16,y-s*.16);ctx.lineTo(x-s*.16,y+s*.16);ctx.stroke();}else{ctx.translate(x,y);ctx.scale((BS*scale/2)/R,(BS*scale/2)/R);drawButton(0,0,color,false,alpha);}ctx.restore();}
+// 15 diseños de pieza: cada vez que vacías el tablero cambia al siguiente.
+const B_SKINS=['Botón','Gema','Corazón','Estrella','Hexágono','Burbuja','Flor','Cristal','Gota','Escudo','Hoja','Cruz','Galleta','Anillo','Octágono'];
+function bSkinPath(k,x,y,r){ctx.beginPath();
+ const poly=pts=>{pts.forEach((p,i)=>i?ctx.lineTo(x+p[0]*r,y+p[1]*r):ctx.moveTo(x+p[0]*r,y+p[1]*r));ctx.closePath();};
+ if(k===1)poly([[0,-1],[.9,-.1],[.45,.85],[-.45,.85],[-.9,-.1]]);
+ else if(k===2){ctx.moveTo(x,y+r*.9);ctx.bezierCurveTo(x-r*1.3,y+r*.1,x-r*.8,y-r*.95,x,y-r*.35);ctx.bezierCurveTo(x+r*.8,y-r*.95,x+r*1.3,y+r*.1,x,y+r*.9);ctx.closePath();}
+ else if(k===3){const o=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,m=i%2?.45:1;o.push([Math.cos(a)*m,Math.sin(a)*m]);}poly(o);}
+ else if(k===4){const o=[];for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;o.push([Math.cos(a),Math.sin(a)]);}poly(o);}
+ else if(k===5){ctx.arc(x,y,r,0,TAU);}
+ else if(k===6){for(let i=0;i<5;i++){const a=-Math.PI/2+i*TAU/5;ctx.moveTo(x+Math.cos(a)*r*.55+r*.5,y+Math.sin(a)*r*.55);ctx.arc(x+Math.cos(a)*r*.55,y+Math.sin(a)*r*.55,r*.5,0,TAU);}ctx.moveTo(x+r*.4,y);ctx.arc(x,y,r*.4,0,TAU);}
+ else if(k===7)poly([[-.55,-1],[.55,-1],[1,-.55],[1,.55],[.55,1],[-.55,1],[-1,.55],[-1,-.55]].map(q=>[q[0]*.95,q[1]*.95]));
+ else if(k===8){ctx.moveTo(x,y-r);ctx.bezierCurveTo(x+r*.9,y-r*.1,x+r*.95,y+r*.95,x,y+r*.95);ctx.bezierCurveTo(x-r*.95,y+r*.95,x-r*.9,y-r*.1,x,y-r);ctx.closePath();}
+ else if(k===9){ctx.moveTo(x-r*.9,y-r*.9);ctx.lineTo(x+r*.9,y-r*.9);ctx.lineTo(x+r*.9,y+r*.1);ctx.quadraticCurveTo(x+r*.9,y+r*.8,x,y+r);ctx.quadraticCurveTo(x-r*.9,y+r*.8,x-r*.9,y+r*.1);ctx.closePath();}
+ else if(k===10){ctx.moveTo(x-r*.9,y+r*.9);ctx.quadraticCurveTo(x-r*1.1,y-r*.9,x+r*.9,y-r*.9);ctx.quadraticCurveTo(x+r*1.1,y+r*.9,x-r*.9,y+r*.9);ctx.closePath();}
+ else if(k===11)poly([[-.35,-1],[.35,-1],[.35,-.35],[1,-.35],[1,.35],[.35,.35],[.35,1],[-.35,1],[-.35,.35],[-1,.35],[-1,-.35],[-.35,-.35]]);
+ else if(k===12){rr(x-r*.9,y-r*.9,r*1.8,r*1.8,r*.35);}
+ else if(k===13){ctx.arc(x,y,r,0,TAU);ctx.moveTo(x+r*.42,y);ctx.arc(x,y,r*.42,0,TAU,true);}
+ else if(k===14){const o=[];for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;o.push([Math.cos(a),Math.sin(a)]);}poly(o);}
+ else poly([[-.9,-.9],[.9,-.9],[.9,.9],[-.9,.9]]);}
+function bSkinCell(x,y,color,s){const col=COLORS[color]||COLORS[0],r=s/2,k=bSkin;
+ ctx.save();ctx.translate(1.2,2.2);bSkinPath(k,x,y,r);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fill('evenodd');ctx.restore();
+ bSkinPath(k,x,y,r);const g=ctx.createRadialGradient(x-r*.3,y-r*.4,r*.1,x,y,r*1.1);g.addColorStop(0,col.f);g.addColorStop(1,col.b);ctx.fillStyle=g;ctx.fill('evenodd');ctx.lineWidth=1.4;ctx.strokeStyle='rgba(20,10,30,.7)';ctx.stroke();
+ ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.ellipse(x-r*.3,y-r*.4,r*.28,r*.14,-.5,0,TAU);ctx.fill();
+ if(k===12){ctx.strokeStyle='rgba(60,30,20,.45)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-r*.5,y);ctx.lineTo(x+r*.5,y);ctx.moveTo(x,y-r*.5);ctx.lineTo(x,y+r*.5);ctx.stroke();}}
+function bDrawButtonCell(x,y,color,alpha=1,scale=0.82){ctx.save();ctx.globalAlpha=alpha==null?1:alpha;const col=COLORS[color]||COLORS[0];if(bSkin>0&&mode==='blocks'){bSkinCell(x,y,color,BS*scale);}else if(blocksStyle==='square'){const s=BS*scale;ctx.fillStyle='rgba(0,0,0,.35)';rr(x-s/2+1.5,y-s/2+2,s,s,2);ctx.fill();ctx.fillStyle=col.b;rr(x-s/2,y-s/2,s,s,2);ctx.fill();ctx.fillStyle=col.f;rr(x-s/2+4,y-s/2+4,s-8,s-8,1);ctx.fill();ctx.fillStyle='#1b1020';[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{ctx.beginPath();ctx.arc(x+a*s*.18,y+b*s*.18,Math.max(1.2,s*.06),0,TAU);ctx.fill();});ctx.strokeStyle='#f3e9d2';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x-s*.16,y-s*.16);ctx.lineTo(x+s*.16,y+s*.16);ctx.moveTo(x+s*.16,y-s*.16);ctx.lineTo(x-s*.16,y+s*.16);ctx.stroke();}else{ctx.translate(x,y);ctx.scale((BS*scale/2)/R,(BS*scale/2)/R);drawButton(0,0,color,false,alpha);}ctx.restore();}
 
 // ---------- Pieza flotante ----------
 // La pieza sigue al puntero píxel a píxel (sin saltar de casilla en casilla). En pantalla táctil se dibuja
@@ -192,7 +216,7 @@ function drawBlocks(){
   ctx.fillStyle=v>=0?'rgba(40,24,58,.96)':'rgba(174,145,205,.24)';rr(x+2,y+2,BS-4,BS-4,sq);ctx.fill();
   ctx.strokeStyle=v>=0?'rgba(255,255,255,.28)':'rgba(235,218,255,.68)';ctx.lineWidth=v>=0?1.2:1.5;ctx.stroke();
   if(v<0){ctx.fillStyle='rgba(255,255,255,.12)';ctx.beginPath();ctx.arc(x+BS/2,y+BS/2,2,0,TAU);ctx.fill();}
-  if(v>=0)bDrawButtonCell(x+BS/2,y+BS/2,(v+bSkin*2)%7,1,.84);
+  if(v>=0)bDrawButtonCell(x+BS/2,y+BS/2,(v+bSkin)%7,1,.84);
  }
  // Pista 💡: brillo dorado donde encaja mejor.
  if(bHintTarget&&bpieces[bHintTarget.i]){const hp=bpieces[bHintTarget.i],pulse=.55+.45*Math.sin(tick*.12);

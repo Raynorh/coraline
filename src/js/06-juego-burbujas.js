@@ -69,7 +69,7 @@ function bubbleNext(){endTimer=null;const D=DIFF[diff],bonus=800*bubbleSec;score
  grid=buildBubbleGrid(bubbleSec);scrollOff=ROWS*ROWH*.9;cur=pickColor();nxt=pickColor();SFX.rescue();updateStoneBtn();}
 function win(){state='win';if(isLevels())levelWon();recordScore(isLevels()?{level:bubbleLevel}:null);setPowerBtns(false);playVoice('victoria');say('Coraline','¡Lo logramos! ¡Todos los ratoncitos saltarines están a salvo!',9000);
  for(let i=0;i<120;i++)parts.push({x:rnd(0,W),y:rnd(-100,0),vx:rnd(-1,1),vy:rnd(1,4),life:200,c:COLORS[ri(5)].f,s:rnd(3,6)});}
-function lose(){state='lose';loseT=0;recordScore(isLevels()?{level:bubbleLevel}:null);setPowerBtns(false);SFX.lose();say('Otra Madre','Perdiste… ahora eres mía.',6000);}
+function lose(){state='lose';loseT=0;rsmClear();if(mode==='blocks'&&bReviveInfo().ok){bReviveCache=bReviveInfo();}else recordScore(isLevels()?{level:bubbleLevel}:null);setPowerBtns(false);SFX.lose();say('Otra Madre','Perdiste… ahora eres mía.',6000);}
 function swapShot(){if(state!=='play'||mode!=='bubble'||proj||endTimer)return;const t=cur;cur=nxt;nxt=t;SFX.bounce();}
 function tryMagicPlace(x,y){
  if(!armed||proj||endTimer||state!=='play'||scrollOff>1)return false;

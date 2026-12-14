@@ -1,7 +1,7 @@
 /* ================= ENTRADA ================= */
 function pos(e){if(e&&e.pointerType)lastPtr=e.pointerType;const r=cv.getBoundingClientRect();mouseX=(e.clientX-r.left)*W/r.width;mouseY=(e.clientY-r.top)*H/r.height;
  let a=Math.atan2(mouseY-CY,mouseX-CX);if(a>0)a=a<Math.PI/2?-.22:-Math.PI+.22;aim=Math.max(-Math.PI+.22,Math.min(-.22,a));}
-function act(id){if(actNew(id))return;
+function act(id){if(rsmAct(id))return;if(actNew(id))return;
  if(id==='play')startPlay();else if(id==='story'||id==='info'){modal.style.display='block';}else if(id==='profile'){openProfileView();}
  else if(id==='config'){openConfig();}else if(id==='apple')openApple();else if(id==='sound')setMuted(!muted);else if(id==='mute')setMuted(!muted);
  else if(id==='pause'&&state==='play'){state='pause';setMusic('pausa');setPowerBtns(false);}

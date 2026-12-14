@@ -25,6 +25,7 @@ function rWrap(t,x,y,maxW,lh,font,col,align,maxLines){font=fontMin(font);ctx.fon
 function rCostRow(cx,y,cost,o){o=o||{};const items=Object.entries(cost).filter(([,v])=>v>0),cw=o.cw||64,gap=o.gap||5,total=items.length*cw+(items.length-1)*gap;let x=cx-total/2,ok=true;
  items.forEach(([k,v])=>{const have=ref.res[k]||0,good=have>=v;if(!good)ok=false;
   ctx.fillStyle=good?'rgba(6,214,160,.16)':'rgba(255,93,143,.18)';rr(x,y,cw,34,10);ctx.fill();ctx.strokeStyle=good?'#06d6a0':'#ff5d8f';ctx.lineWidth=1.5;ctx.stroke();
+  rHit(x,y,cw,34,'rf:tip:'+k,3);
   txt(refRes(k),x+16,y+22,'18px sans-serif','#fff');txt(String(v),x+cw-22,y+15,'900 13px Quicksand,sans-serif','#fff');txt(have+' hay',x+cw-22,y+28,'700 9px Quicksand,sans-serif',good?'#8fe9c9':'#ff9eae');x+=cw+gap;});
  return ok;}
 

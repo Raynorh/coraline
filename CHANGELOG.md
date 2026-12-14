@@ -1,5 +1,12 @@
 # Coraline v2.1.0 — Economía de crecimiento (Granja, Cuartel, Defensa y Árbol)
 
+## v2.3.0 — Etapa 3: memoria, revivir y clima
+- Memoria de partida: si sales a mitad de un juego (cambias de app, cierras la pestaña), queda guardado y al volver eliges "Continuar donde quedé" o "Partida nueva". Vale para Bloques, Tetris, Snake, Frutas, Burbujas y Aventura. La Defensa del Refugio también guarda la batalla ("Continuar batalla guardada"). Los Corredores se pausan solos.
+- Revivir en Bloques: cuando no quedan movimientos puedes revivir (hasta 3 veces por partida) pagando el 5% de tus puntos acumulados; limpia las 2 filas y 2 columnas más llenas. Tu perfil muestra "Puntos acumulados".
+- Bloques: 15 diseños de ficha que cambian cada vez que despejas el tablero.
+- Clima: lluvia, tormenta, nieve, hojas de otoño, granizo, niebla y sol. En la Defensa cada oleada puede cambiar el clima y favorece o perjudica a los ratones según su afinidad (luz, agua, oscuridad, naturaleza); tormenta y granizo golpean al azar. Chip del clima en batalla (tócalo para ver el efecto). Aventura y Corredores 2D/3D cambian de clima mientras avanzas.
+- Cualquier símbolo de recurso (barra, costos, apuesta, Árbol) te lleva al minijuego que lo da.
+
 ## v2.2.0 — Etapa B: ejército y campo
 - 5 rarezas: Normal, Élite, Maestro, Real, Legendario (brillo y emblema propios). De fábrica, a más rareza: más fuerte, más queso y más tiempo para volver a colocar.
 - Mejora dentro de la batalla: un ratón del mismo tipo puesto encima de otro lo sube de versión (hasta Real; Legendario solo con un Real encima).
