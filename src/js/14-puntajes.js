@@ -44,7 +44,7 @@ function modeLabel(){const G=GAMES[mode];return G?G.n+' · '+G.modes[modeKey()]:
 // Texto de la pantalla de derrota según el modo.
 function loseLines(){
  const pts='⭐ '+Math.floor(score).toLocaleString('es-CL')+' puntos';
- if(mode==='blocks'){const inf=bReviveCache&&state==='lose'&&!scoreRecorded?bReviveCache:null;return inf?[pts,'Puntos acumulados: '+inf.acc.toLocaleString('es-CL'),'Revivir cuesta el 5%: '+inf.cost.toLocaleString('es-CL')+' pts (te quedan '+inf.left+' revivires en esta partida)']:[pts];}
+ if(mode==='blocks'){const inf=bReviveCache&&state==='lose'&&!scoreRecorded?bReviveCache:null;return inf?[pts,'Puntos acumulados: '+inf.acc.toLocaleString('es-CL'),'Revivir cuesta el '+Math.round(inf.pct*100)+'%: '+inf.cost.toLocaleString('es-CL')+' pts'+(inf.left>1?' (y la 2.ª vez costará el 50%)':' (es el último revivir de la partida)')]:[pts];}
  if(mode==='snake')return[pts];
  if(mode==='fruit')return[fMerges+' fusiones',pts];
  if(mode==='tetris'&&tetrisMode==='classic')return[pts,'📏 '+tlines+' líneas · nivel '+tlevel];

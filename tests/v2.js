@@ -140,6 +140,40 @@ const srv=http.createServer((q,r)=>{let p=path.join(dir,q.url.split('?')[0]);if(
  ok('Defensa: la batalla se guarda al salir y se retoma con ratones, enemigos y clima'+JSON.stringify(bs),bs.had&&!bs.err&&bs.same&&bs.st==='battle');
  const bsb=await E(()=>{ref=refDefault();defOpen();def.lv=5;defPrepare();defStart();bt.phase='run';const sp=bt.spawn.find(s=>s.type==='boss');bt.spawn.length=0;bt.si=0;btSpawn(sp);btSave();bt=null;btResume();bt.paused=false;let err=null;try{btUpdate(.1);const sh=bt.enemies.filter(e=>e.shared);dmgEnemy(bt.enemies[1],50);return{err,segs:sh.length,same:bt.enemies.every(e=>!e.shared||e.shared===bt.boss)};}catch(e){return{err:e.message};}});
  ok('Defensa: el jefe de vida compartida sigue unido tras retomar'+JSON.stringify(bsb),!bsb.err&&bsb.segs===8&&bsb.same);
+
+ const rv2=await E(()=>{mode='blocks';state='menu';localStorage.setItem('cor_spent_'+profile.id,'0');window.__noRsm=true;startPlay();bRevives=0;const out=[];for(let i=0;i<3;i++){state='lose';bgrid=Array.from({length:BC},()=>Array(BC).fill(3));const inf=bReviveInfo();out.push({ok:inf.ok,pct:inf.pct,cost:inf.cost,acc:inf.acc});if(inf.ok)bRevive();}return out;});
+ ok('Revivir: 1.ª vez 5%, 2.ª vez 50% y no hay 3.ª'+JSON.stringify(rv2),rv2[0].ok&&rv2[0].pct===.05&&rv2[1].ok&&rv2[1].pct===.5&&rv2[1].cost===Math.ceil(rv2[1].acc*.5)&&!rv2[2].ok);
+ const spd=await E(()=>{const r={};['normal','dificil','experto'].forEach(d=>{diff=d;snake=Array.from({length:60},(_,i)=>({x:i%16,y:0}));r[d]=Math.round(snIv());});return r;});
+ ok('Snake Experto ya no es vertiginoso: mínimo ~85 ms y sigue más rápido que Difícil'+JSON.stringify(spd),spd.experto>=84&&spd.experto<spd.dificil&&spd.dificil<spd.normal);
+
+ const bd=await E(()=>{mode='blocks';state='menu';window.__noRsm=true;startPlay();bgrid=Array.from({length:BC},()=>Array(BC).fill(-1));for(let k=0;k<14;k++)bgrid[ri(BC)][ri(BC)]=ri(7);const m=pr=>{let tot=0,n=30;const t0=performance.now();for(let i=0;i<n;i++){bBest=1000;bscore=pr<=0?0:pr>=1?1500:500+pr*500;const d=bDeal();tot+=bPlan(d.filter(Boolean),3).pen;}return{pen:tot/n,ms:(performance.now()-t0)/n};};const lo=m(0),hi=m(1);
+  bBest=1000;bscore=2500;bUpdatePressure();const after=bPressure;bscore=1000;bUpdatePressure();const at=bPressure;
+  const sk0=bSkin;bgrid=Array.from({length:BC},()=>Array(BC).fill(-1));return{lo:lo.pen,hi:hi.pen,ms:Math.max(lo.ms,hi.ms),after,at};});
+ ok('Bloques: piezas cómodas al inicio, más duras cerca del récord y estables tras superarlo '+JSON.stringify(bd),bd.hi>=bd.lo&&bd.ms<250&&bd.after>=bd.at&&bd.after>=.99);
+
+ // ---- Etapa 4: modo Elemental ----
+ const el1=await E(()=>{ref=refDefault();def.mode='clasico';defOpen();const p0=defProg()===ref.prog;def.mode='elemental';const p1=defProg()===ref.progE&&defProg()!==ref.prog;def.mode='clasico';return{p0,p1};});
+ ok('Elemental: avance de niveles separado del Clásico',el1.p0&&el1.p1);
+ const el2=await E(()=>{ref=refDefault();ref.res.esencia=500;ref.res.madera=500;ref.res.agua=500;ref.res.semillas=500;ref.res.componentes=500;const c0=JSON.stringify(refRuneCost('fuego'));refRuneCraft('fuego');refRuneCraft('rayo');const n=refRuneTotal();const c1=JSON.stringify(refRuneCost('fuego'));
+  refRuneCycle('arquero');const on1=ref.runeOn.arquero;refRuneCycle('arquero');refRuneCycle('arquero');const on3=ref.runeOn.arquero||null;
+  for(let i=0;i<10;i++){ref.res.esencia=99999;ref.res.madera=99999;refRuneCraft('fuego');}return{c0,c1,n,on1,on3,tot:refRuneTotal(),max:REF_RUNE_MAX};});
+ ok('Runas: se fabrican con esencia+material, el costo sube, se asignan por tipo y hay tope'+JSON.stringify(el2),el2.n===2&&el2.c0!==el2.c1&&el2.on1==='fuego'&&el2.on3===null&&el2.tot===el2.max);
+ const el3=await E(()=>{const mk=(el,wx)=>{ref=refDefault();def.mode='elemental';defOpen();def.mode='elemental';def.lv=6;defPrepare();def.deck=['arquero'];ref.runes={fuego:2,agua:2,hielo:2,rayo:2};ref.runeOn=el?{arquero:el}:{};defStart();const b=bt;b.phase='run';b.cheese=9999;b.spawn=[];b.si=0;b.sel=0;b.wx=wx||'none';b.wxp=[b.wx];btCell(3,1);btSpawn({type:'muneco',row:3,x:6,t:0,wave:0});btSpawn({type:'muneco',row:2,x:6.3,t:0,wave:0});return b;};
+  const out={};let b=mk('fuego');out.cost=b.cards[0].st.cost;const b0=mk(null);out.cost0=b0.cards[0].st.cost;
+  b=mk('fuego');let e=b.enemies[0];btElemHit(e,'fuego',100,1);out.burn=e.burnT>0&&e.burnD>0;
+  e.wetT=3;btElemHit(e,'fuego',100,1);out.vapor=e.wetT===0;
+  b=mk('agua');e=b.enemies[0];btElemHit(e,'agua',100,1);out.wet=e.wetT>0;e.burnT=2;btElemHit(e,'agua',100,1);out.out=e.burnT===0;
+  b=mk('hielo');e=b.enemies[0];e.wetT=3;btElemHit(e,'hielo',100,1);out.frozen=e.stunT>=1.1&&e.wetT===0;e.slowT=0;btElemHit(e,'hielo',100,1);out.slow=e.slowT>0;
+  b=mk('rayo');e=b.enemies[0];const h0=e.hp,o=b.enemies[1],h1=o.hp;e.wetT=3;btElemHit(e,'rayo',100,1);out.shock=e.wetT===0&&e.hp<h0-30;out.chain=o.hp<h1;
+  b=mk('fuego','lluvia');out.rain=wxElemMul('lluvia','fuego')<1&&wxElemMul('lluvia','agua')>1;
+  b=mk('fuego','tormenta');b.cheese=0;b.el=false;btElemHit(b.enemies[0],'fuego',100,1);out.classicOff=!(b.enemies[0].burnT>0);
+  return out;});
+ ok('Elementos: estados y reacciones (fuego/agua/hielo/rayo) y +20% queso con runa'+JSON.stringify(el3),el3.cost>el3.cost0&&el3.burn&&el3.vapor&&el3.wet&&el3.out&&el3.frozen&&el3.slow&&el3.shock&&el3.chain&&el3.rain&&el3.classicOff);
+ const el4=await E(()=>{window.__noRsm=false;ref=refDefault();def.mode='elemental';defOpen();def.mode='elemental';def.lv=4;defPrepare();def.deck=['arquero','escudero','guardian'];ref.runes={fuego:2,agua:2,hielo:2,rayo:2};ref.runeOn={arquero:'rayo',escudero:'hielo',guardian:'fuego'};defStart();const b=bt;b.phase='run';b.cheese=9999;b.sel=0;btCell(2,1);b.sel=1;btCell(3,1);b.sel=2;btCell(4,2);
+  for(let i=0;i<260;i++)btUpdate(.1);btSave();const saved=!!btSaved();const n=bt.units.length,el=bt.units.map(u=>u.elem).join();bt=null;btResume();let err=null;try{for(let i=0;i<30;i++)btUpdate(.1);drawBattle();def.stage='runes';drawDefRunes();def.stage='prep';drawDefPrep();def.stage='select';drawDefSelect();}catch(e){err=e.message;}return{saved,err,same:bt.units.length>=0&&bt.el===true,el,elv:String(bt.el),ph:bt.phase,stg:def.stage};});
+ ok('Elemental: batalla completa con 3 elementos, guardado y pantallas de runas/prep/select sin errores'+JSON.stringify(el4),el4.saved&&!el4.err&&el4.same);
+ const el5=await E(()=>{ref=refDefault();def.mode='clasico';defOpen();def.lv=4;defPrepare();def.deck=['arquero'];ref.runeOn={arquero:'fuego'};ref.runes={fuego:1,agua:0,hielo:0,rayo:0};defStart();const b=bt;b.phase='run';b.cheese=999;b.sel=0;btCell(3,1);return{el:b.el,elem:b.units[0].elem,cost:b.cards[0].st.cost,base:refUnitStats('arquero','normal',refTrainLv('arquero')).cost};});
+ ok('Clásico: no usa runas ni cambia costos'+JSON.stringify(el5),el5.el===false&&!el5.elem&&el5.cost===el5.base);
  ok('Sin errores de página/consola',errs.length===0);
  if(errs.length)console.log(errs.join('\n'));
  res.forEach(r=>console.log(r[0],r[1]));await b.close();srv.close();process.exit(res.some(r=>r[0]==='FAIL')||errs.length?1:0);

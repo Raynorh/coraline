@@ -1,7 +1,7 @@
 /* ================= MEMORIA DE PARTIDA + REVIVIR =================
    - Si sales del juego a mitad de una partida (cierras la pestaña, cambias de app, se apaga el teléfono),
      la partida queda guardada en este dispositivo y puedes continuar exactamente donde quedaste.
-   - En Bloques puedes revivir cuando ya no quedan movimientos, sacrificando el 5% de tus puntos acumulados. */
+   - En Bloques puedes revivir cuando ya no quedan movimientos, sacrificando el 5% (1.ª vez) o el 50% (2.ª vez) de tus puntos acumulados. */
 const RSM_VER=1;
 // Qué variables guarda cada juego. get() lee el estado; set() lo restaura después de que el juego haga su "new".
 const RSM={
@@ -55,8 +55,8 @@ function spentKey(){return 'cor_spent_'+(profile?profile.id:'x');}
 function spentPts(){try{return Number(localStorage.getItem(spentKey()))||0;}catch(e){return 0;}}
 function accPts(){if(!profile)return 0;let t=0;ScoreStore.all().forEach(e=>{if(e.profileId===profile.id)t+=Number(e.score)||0;});return Math.max(0,t-spentPts());}
 let bRevives=0,bReviveCache=null;
-const B_REVIVE_PCT=.05,B_REVIVE_MAX=3;
-function bReviveInfo(){const acc=accPts(),cost=Math.max(1,Math.ceil(acc*B_REVIVE_PCT));return{acc,cost,ok:acc>=1&&bRevives<B_REVIVE_MAX,left:B_REVIVE_MAX-bRevives};}
+const B_REVIVE_PCT=[.05,.5],B_REVIVE_MAX=2;// 1.er revivir: 5%; 2.º: 50%; no hay tercero
+function bReviveInfo(){const acc=accPts(),pct=B_REVIVE_PCT[Math.min(bRevives,B_REVIVE_PCT.length-1)],cost=Math.max(1,Math.ceil(acc*pct));return{acc,cost,pct,ok:acc>=1&&bRevives<B_REVIVE_MAX,left:B_REVIVE_MAX-bRevives};}
 function bRevive(){if(mode!=='blocks'||state!=='lose')return;const inf=bReviveInfo();if(!inf.ok)return;
  try{localStorage.setItem(spentKey(),String(spentPts()+inf.cost));}catch(e){}
  bRevives++;

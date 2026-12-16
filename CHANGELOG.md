@@ -1,5 +1,17 @@
 # Coraline v2.1.0 — Economía de crecimiento (Granja, Cuartel, Defensa y Árbol)
 
+## v2.4.0 — Etapa 4: modo Elemental en la Defensa
+- Dos modos en la Defensa: **Clásico** (igual que siempre; el clima es solo de adorno) y **Elemental** (runas, estados, reacciones y clima con efecto). El Elemental tiene sus propios niveles y paga +15%.
+- Runas 🔥💧❄️⚡: se fabrican con 🔮 esencia + un material (costo creciente, máximo 8). Se ponen a un tipo de ratón desde "Preparar defensa" (círculo 🔮 de su carta); cuesta +20% de queso colocarlo. Tiradores y artillería disparan el elemento, el cuerpo a cuerpo y las nubes lo aplican al golpear, los muros pulsan, las trampas y bombas lo activan, curanderos/auras/recolectores reciben un bono.
+- Estados y reacciones: quemado, mojado, congelado, ralentizado, descarga. 💧+⚡ descarga (+40% y aturde), 💧+❄️ congela, 💧+🔥 vapor, 🔥+❄️ se cancelan, ⚡ salta a un segundo enemigo. Los jefes resisten el control.
+- Clima con efecto sobre los elementos (solo Elemental): lluvia/tormenta potencian agua y rayo y debilitan el fuego; sol potencia el fuego y debilita el hielo; nieve potencia el hielo, etc. Iconos de estado sobre los enemigos.
+- Bloques: cada combo de x3 o más cambia el diseño de las fichas; las piezas que te reparte son cómodas al empezar y se vuelven más exigentes al acercarte a tu récord, y se mantienen exigentes si lo superas.
+- tools/element-sim.js: simulación de balance elemento × tipo de ratón (con y sin clima).
+
+## v2.3.1 — Ajustes
+- Revivir en Bloques: 1.ª vez cuesta el 5% de tus puntos acumulados, 2.ª vez el 50%, y no hay 3.ª.
+- Snake Experto bastante más lento (arranque 108→120 ms por paso y el tope de aceleración pasa de 59 a ~86 ms); Difícil también tiene piso más suave (~90 ms).
+
 ## v2.3.0 — Etapa 3: memoria, revivir y clima
 - Memoria de partida: si sales a mitad de un juego (cambias de app, cierras la pestaña), queda guardado y al volver eliges "Continuar donde quedé" o "Partida nueva". Vale para Bloques, Tetris, Snake, Frutas, Burbujas y Aventura. La Defensa del Refugio también guarda la batalla ("Continuar batalla guardada"). Los Corredores se pausan solos.
 - Revivir en Bloques: cuando no quedan movimientos puedes revivir (hasta 3 veces por partida) pagando el 5% de tus puntos acumulados; limpia las 2 filas y 2 columnas más llenas. Tu perfil muestra "Puntos acumulados".

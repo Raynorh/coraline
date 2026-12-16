@@ -39,8 +39,10 @@ function bNew(){bRevives=0;bgrid=Array.from({length:BC},()=>Array(BC).fill(-1));
  say('Coraline',bBest>0?'Tu récord es '+bBest.toLocaleString('es-CL')+'. ¡Vamos a superarlo!':'Arrastra los botones al tablero. Completa líneas y encadena combos.',3600);}
 // ---------- Dificultad dinámica ----------
 // La presión sube con el tiempo de juego (desde 1 min) y al acercarse al récord personal.
-function bUpdatePressure(){const timeP=clamp01((bTime/1000-60)/240),recP=bBest>0?clamp01((bscore-.6*bBest)/(.4*bBest)):0;bPressure=Math.max(timeP,recP);
- if(bPressure>.5&&!bPressureMsg){bPressureMsg=true;say('Gato Negro','El tablero se pone difícil… piensa bien dónde va cada botón.',3200);}}
+function bUpdatePressure(){// Dificultad de las piezas: sube al acercarte a TU récord y se queda arriba si lo superas (bBest es el récord al empezar la partida).
+ const timeP=clamp01((bTime/1000-90)/300)*.6,recP=bBest>0?clamp01((bscore-.5*bBest)/(.5*bBest)):clamp01(bscore/9000)*.7;
+ bPressure=Math.max(timeP,recP);
+ if(bPressure>.5&&!bPressureMsg){bPressureMsg=true;say('Gato Negro',bBest>0&&bscore>=bBest?'¡Récord superado! Desde aquí las piezas ya no te regalan nada…':'Te acercas a tu récord… las piezas se ponen más exigentes.',3200);}}
 function bNormalizeCells(cells){const mx=Math.min(...cells.map(c=>c[0])),my=Math.min(...cells.map(c=>c[1]));return cells.map(([x,y])=>[x-mx,y-my]);}
 function bPiece(){const base=B_EASY[dIdx()],hard=B_HARD.map(v=>v*(dIdx()===0?.65:dIdx()===1?.85:dIdx()===2?1:1.08)),w=base.map((v,i)=>v*(1-bPressure)+hard[i]*bPressure);
  let roll=Math.random()*w.reduce((a,b)=>a+b,0),idx=0;for(;idx<w.length-1;idx++){roll-=w[idx];if(roll<=0)break;}
@@ -79,16 +81,17 @@ function bPlan(pieces,K){K=K||3;const items=[];pieces.forEach((p,i)=>{if(p)items
    cand.slice(0,K).forEach(c=>rec(c.g,rest,first||{i:it.i,x:c.x,y:c.y},lines+c.lines));});}
  rec(bgrid,items,null,0);return best;}
 const B_HOLE_ALLOW=[0,0,.5,1.5];
-function bDeal(){bUpdatePressure();let deal=[];
- const base=bHoleScore(bgrid),allow=B_HOLE_ALLOW[dIdx()];let bestDeal=null,bestPen=1e9;
- for(let tries=0;tries<48;tries++){deal=[bPiece(),bPiece(),bPiece()];if(!deal.every(p=>bHasMoveOn(bgrid,p)))continue;
-  let pen=bPlan(deal,3).pen;if(pen===Infinity){if(!bSolvable(deal))continue;pen=40;}
-  if(pen<bestPen){bestPen=pen;bestDeal=deal;}
-  if(pen<=base+allow)return deal;}
- if(bestDeal)return bestDeal;
+// Reparto de 3 piezas: se generan varios repartos válidos y se ordenan por lo "cómodos" que son (cuánto encajan sin dejar huecos).
+// Con poca presión eliges de los más cómodos; con mucha presión, de los más duros que aún tienen solución. Nunca es injusto (siempre resoluble).
+function bDeal(){bUpdatePressure();const base=bHoleScore(bgrid),cands=[],t0=performance.now();
+ for(let tries=0;tries<16&&(tries<5||performance.now()-t0<22);tries++){const deal=[bPiece(),bPiece(),bPiece()];if(!deal.every(p=>bHasMoveOn(bgrid,p)))continue;
+  let pen=bPlan(deal,3).pen;if(pen===Infinity){if(!bSolvable(deal))continue;pen=base+60;}
+  cands.push({deal,pen});}
+ if(cands.length){cands.sort((x,y)=>x.pen-y.pen);const n=cands.length,hard=Math.min(.92,bPressure*1.05);
+  const i=Math.min(n-1,Math.round(hard*(n-1)+(Math.random()-.5)*Math.min(2,n*.15)));return cands[Math.max(0,i)].deal;}
  // Respaldo: el DFS intenta comprobar tres piezas unitarias. Si el tablero está demasiado apretado, no se afirma que el trato sea solvable.
  const singles=[0,1,2].map(()=>({cells:[[0,0]],color:ri(7)}));if(bSolvable(singles))return singles;if(bgrid.some(row=>row.some(v=>v===-1)))return [singles[0],null,null];
- return deal;}
+ return [bPiece(),bPiece(),bPiece()];}
 function bCan(piece,x,y){return bCanOn(bgrid,piece,x,y);}
 function bHasMove(p){return bHasMoveOn(bgrid,p);}
 function bPlace(piece,x,y){
@@ -104,6 +107,7 @@ function bPlace(piece,x,y){
   const multiplier=Math.min(10,lines+bcombo-1),base=clear.size*20,multiBonus=lines>1?150*(lines-1):0,comboBonus=100*bcombo;
   const gained=(base+multiBonus)*multiplier+comboBonus;bscore+=gained;
   clear.forEach(k=>bgrid[Math.floor(k/BC)][k%BC]=-1);
+  if(multiplier>=3){bSkin=(bSkin+1+ri(2))%B_SKINS.length;floats.push({x:240,y:350,txt:'¡COMBO x'+multiplier+'! NUEVO DISEÑO · '+B_SKINS[bSkin],c:'#ffd166',life:90});}
   const LN=['','','DOBLE','TRIPLE','CUÁDRUPLE','QUÍNTUPLE','SÉXTUPLE','¡LEYENDA!','¡LEYENDA!','¡LEYENDA!','¡LEYENDA!','¡LEYENDA!','¡LEYENDA!','¡LEYENDA!','¡LEYENDA!','¡LEYENDA!','¡LEYENDA!'];
   bPops.push({big:multiplier>1?'COMBO x'+multiplier:'¡LÍNEA!',sub:(lines>1?LN[Math.min(lines,16)]+' · '+lines+' líneas · ':'')+(bcombo>1?'racha '+bcombo+' · ':'')+'+'+gained.toLocaleString('es-CL'),life:84,max:84,hot:multiplier>=4,lines:lines});
   say('Coraline',lines>=3?'¡'+lines+' líneas de golpe! ¡Increíble!':bcombo>=3?'¡Eso fue increíble! ¡Sigue el combo!':'¡Línea despejada! ¡Buen trabajo!',1800);

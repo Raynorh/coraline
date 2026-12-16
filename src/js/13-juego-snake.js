@@ -3,7 +3,7 @@
    Móvil: se juega tocando/deslizando sobre la pantalla (sin botones). PC: flechas o WASD. */
 const SN=16,SC=22,SOX=64,SOY=108;
 const SN_OBS=[0,0,5,10];// piedras fijas por dificultad
-const snIv=()=>{const d=dIdx(),sv=DIFF[diff].sv;return Math.max(sv*.55,sv*(1-Math.min(.4,Math.max(0,snake.length-3)*.012*(d+1))));};
+const snIv=()=>{const d=dIdx(),sv=DIFF[diff].sv;return Math.max(sv*.72,sv*(1-Math.min(.28,Math.max(0,snake.length-3)*.012*(d+1))));};
 let snObs=[],sTouchZone='',snake=[],sdir={x:1,y:0},snext={x:1,y:0},sfood={x:8,y:8},sacc=0,sSwipe=null;
 function sSpawnFood(){const occ=new Set(snake.map(p=>p.x+','+p.y).concat(snObs.map(p=>p.x+','+p.y)));const free=[];for(let y=0;y<SN;y++)for(let x=0;x<SN;x++)if(!occ.has(x+','+y))free.push({x,y});return free.length?free[ri(free.length)]:{x:0,y:0};}
 function sNew(){score=0;rescued=0;stone=0;armed=false;proj=null;falling=[];parts=[];floats=[];jumpers=[];const mid=8;snake=[{x:mid,y:mid},{x:mid-1,y:mid},{x:mid-2,y:mid}];sdir={x:1,y:0};snext={x:1,y:0};snObs=[];for(let k=0;k<SN_OBS[dIdx()]*1;k++){let t=0,p;do{p={x:ri(SN),y:ri(SN)};t++;}while(t<80&&(Math.abs(p.y-mid)<=1&&p.x<mid+7||snObs.some(o=>o.x===p.x&&o.y===p.y)));if(t<80)snObs.push(p);}sfood=sSpawnFood();sacc=0;sSwipe=null;clearTimeout(endTimer);endTimer=null;

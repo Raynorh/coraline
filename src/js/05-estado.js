@@ -13,7 +13,7 @@ const DIFF={
  facil:{n:'Fácil',ammo:34,colors:4,rows:3,t:1300,garb:3,rise:0,sv:280,ramp:30},
  normal:{n:'Medio',ammo:30,colors:4,rows:4,t:900,garb:4,rise:0,sv:180,ramp:55},
  dificil:{n:'Difícil',ammo:25,colors:5,rows:5,t:650,garb:6,rise:18,sv:125,ramp:55},
- experto:{n:'Experto',ammo:22,colors:5,rows:5,t:560,garb:7,rise:22,sv:108,ramp:60}};
+ experto:{n:'Experto',ammo:22,colors:5,rows:5,t:560,garb:7,rise:22,sv:120,ramp:60}};
 const DIFF_KEYS=['facil','normal','dificil','experto'];
 function dIdx(){return Math.max(0,DIFF_KEYS.indexOf(diff));}
 // Migración de preferencias: conserva Experto si estaba seleccionado; no degrada a Difícil.

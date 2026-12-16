@@ -22,7 +22,7 @@ function refAction(id){
  if(id==='rf:none')return;
  if(id==='rf:help'){refHelpOpen=refTab;return;}
  if(id==='rf:helpok'){if(refHelpOpen){ref.tut[refHelpOpen]=true;refSave();}refHelpOpen=null;return;}
- if(id==='rf:back'){if(refTab==='home'){state='menu';return;}if(refTab==='defense'&&def.stage==='prep'){def.stage='select';return;}refTab='home';refTip=null;return;}
+ if(id==='rf:back'){if(refTab==='home'){state='menu';return;}if(refTab==='defense'&&(def.stage==='prep'||def.stage==='runes')){def.stage='select';return;}refTab='home';refTip=null;return;}
  if(id.startsWith('rf:tab:')){refOpenTab(id.slice(7));return;}
  if(refTab==='farm')farmAction(id);else if(refTab==='craft')tallerAction(id);else if(refTab==='defense')defAction(id);else if(refTab==='tree')treeAction(id);}
 function refUpdate(){if(state!=='mousehub')return;refFxUpdate();if(refToast&&--refToast.life<=0)refToast=null;
@@ -62,7 +62,7 @@ function drawRefugio0(){
   const titles={home:'🐭 Refugio de los Ratoncitos',farm:'🌾 Mi Granja',craft:'🏰 Cuartel',defense:'🛡️ Defensa',tree:'🌳 Árbol del Mundo',res:'🎒 Recursos'};
   refHeader(titles[refTab]||'Refugio');refResBar();
   if(refTab==='home')drawHome();else if(refTab==='farm')drawFarm();else if(refTab==='craft')drawTaller();else if(refTab==='tree')drawTree();else if(refTab==='res')drawResTab();
-  else if(refTab==='defense'){if(def.stage==='prep')drawDefPrep();else drawDefSelect();if(def.stage==='select'&&refToast){}}
+  else if(refTab==='defense'){if(def.stage==='prep')drawDefPrep();else if(def.stage==='runes')drawDefRunes();else drawDefSelect();if(def.stage==='select'&&refToast){}}
   refTipDraw();}
  refFxDraw();
  refGoDraw();

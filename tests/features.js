@@ -65,7 +65,7 @@ const srv=http.createServer((q,r)=>{let p=path.join(dir,q.url.split('?')[0]);if(
  ok('La racha sobrevive 2 jugadas sin limpiar y se rompe a la 3ª',k1===2&&k2===2&&await E(()=>{bpieces=[{cells:[[0,0]],color:1},{cells:[[0,0]],color:1},{cells:[[0,0]],color:1}];bselected=0;bPlace(bpieces[0],4,4);return bcombo;})===0);
  // Presión dinámica y manos resolubles
  const dyn=await E(()=>{bgrid=Array.from({length:BC},()=>Array(BC).fill(-1));for(let r=0;r<BC;r++)for(let c=0;c<BC;c++)if(Math.random()<.3)bgrid[r][c]=ri(7);bTime=400000;bBest=0;bUpdatePressure();const p=bPressure;let unsolv=0,n=0;for(let i=0;i<20;i++){const d=bDeal();n++;if(!d.some(x=>x&&bHasMove(x)))continue;if(!bSolvable(d)&&!(bgrid.flat().filter(v=>v===-1).length<4))unsolv++;}return{p,unsolv,n};});
- ok('Tras mucho tiempo la presión llega a 1',dyn.p===1);
+ ok('Tras mucho tiempo la presión sube hasta 0,6 (el resto depende de tu récord)',dyn.p>=.59);
  ok('Bajo presión máxima las manos siguen siendo resolubles (20 tableros)',dyn.unsolv===0);
  const rec=await E(()=>{bTime=0;bBest=1000;bscore=500;bUpdatePressure();const a=bPressure;bscore=900;bUpdatePressure();const b=bPressure;bscore=1200;bUpdatePressure();return{a,b,c:bPressure};});
  ok('Cerca del récord personal la presión sube (0 → alta → 1 al superarlo)',rec.a===0&&rec.b>.5&&rec.c===1);
