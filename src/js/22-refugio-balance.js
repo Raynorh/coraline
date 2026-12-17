@@ -9,10 +9,10 @@ function bexp(base,g,n){return Math.ceil(base*Math.pow(g,Math.max(0,n)));}
 
 // ---------- Granja ----------
 const REF_CROP_BAL={ // sec = tiempo base de crecimiento (nivel 1); y = cosecha base
- girasol:{sec:240,y:4},quesera:{sec:420,y:5},arbolito:{sec:600,y:4},algodon:{sec:480,y:4}};
+ girasol:{sec:190,y:4},quesera:{sec:330,y:5},arbolito:{sec:470,y:4},algodon:{sec:380,y:4}};
 const REF_PROD_RES=['agua','semillas','comida','madera','tela'];   // materiales cuya producción se mejora
-function balParcelCost(own){const n=own-1;return{madera:bexp(10,1.75,n),semillas:bexp(12,1.75,n),comida:bexp(8,1.75,n)};}   // comprar la parcela nº own+1
-function balHallCost(L){return{madera:bexp(18,1.30,L-1),semillas:bexp(18,1.30,L-1),comida:bexp(14,1.30,L-1),tela:bexp(12,1.30,L-1)};}  // ayuntamiento L → L+1
+function balParcelCost(own){const n=own-1;return{madera:bexp(10,1.65,n),semillas:bexp(12,1.65,n),comida:bexp(8,1.65,n)};}   // comprar la parcela nº own+1
+function balHallCost(L){return{madera:bexp(18,1.26,L-1),semillas:bexp(18,1.26,L-1),comida:bexp(14,1.26,L-1),tela:bexp(12,1.26,L-1)};}  // ayuntamiento L → L+1
 function balProdCost(res,L){const g=1.28,n=L-1;
  const t={agua:{madera:bexp(10,g,n),semillas:bexp(6,g,n)},semillas:{semillas:bexp(10,g,n),madera:bexp(5,g,n)},comida:{comida:bexp(10,g,n),semillas:bexp(5,g,n)},
   madera:{madera:bexp(10,g,n),comida:bexp(5,g,n)},tela:{tela:bexp(10,g,n),semillas:bexp(5,g,n)}};return t[res];}
@@ -27,7 +27,7 @@ function balSlotCost(own){const n=own-1;return{comida:bexp(12,1.8,n),madera:bexp
 function balBarCost(count){const m=Math.pow(2.6,count-1);return{comida:Math.ceil(450*m),madera:Math.ceil(400*m),tela:Math.ceil(350*m),componentes:Math.ceil(30*m)};}
 function balBarLvCost(L){return{madera:bexp(20,1.30,L-1),tela:bexp(16,1.30,L-1),comida:bexp(14,1.30,L-1)};}                          // cuartel L → L+1
 function balTrainCost(base,L){return Math.ceil(base*1.5*Math.pow(1.30,L-2));}                                                    // por componente de coste, entrenar hasta el nivel L (2..20)
-function balTrainMs(L,barLv){return Math.round(90000*Math.pow(1.30,L-2)*Math.max(.5,1-.025*(barLv-1)));}
+function balTrainMs(L,barLv){return Math.round(70000*Math.pow(1.28,L-2)*Math.max(.5,1-.025*(barLv-1)));}
 function balCraftMul(copiesW){return Math.pow(1.18,Math.min(12,Math.max(0,copiesW)));}                                         // reclutar otra copia sale un poco más caro
 function balStatMul(lv){return 1+.10*(lv-1);}                                                                                  // +10 % de vida y daño por nivel
 function balFieldCap(copiesW){return Math.min(12,3*Math.max(1,copiesW));}                                                       // cada copia = 3 puestos en el campo

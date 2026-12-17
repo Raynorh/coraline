@@ -21,6 +21,10 @@ function refAction(id){
  if(id==='rf:tipx'){refTip=null;return;}
  if(id==='rf:none')return;
  if(id==='rf:help'){refHelpOpen=refTab;return;}
+ if(id==='rf:eg'){elGuide=0;return;}
+ if(id==='rf:egn'){elGuide++;if(elGuide>=EL_GUIDE.length){elGuide=null;try{localStorage.setItem('cor_elguide','1');}catch(e){}}return;}
+ if(id==='rf:egp'){elGuide=Math.max(0,elGuide-1);return;}
+ if(id==='rf:egx'){elGuide=null;try{localStorage.setItem('cor_elguide','1');}catch(e){}return;}
  if(id==='rf:helpok'){if(refHelpOpen){ref.tut[refHelpOpen]=true;refSave();}refHelpOpen=null;return;}
  if(id==='rf:back'){if(refTab==='home'){state='menu';return;}if(refTab==='defense'&&(def.stage==='prep'||def.stage==='runes')){def.stage='select';return;}refTab='home';refTip=null;return;}
  if(id.startsWith('rf:tab:')){refOpenTab(id.slice(7));return;}
@@ -66,6 +70,7 @@ function drawRefugio0(){
   refTipDraw();}
  refFxDraw();
  refGoDraw();
+ if(elGuide!=null)drawElGuide();
  if(refHelpOpen){const h=REF_HELP[refHelpOpen];rHit(0,0,W,H,'rf:none',20);ctx.fillStyle='rgba(5,2,12,.8)';ctx.fillRect(0,0,W,H);rPanel(30,230,420,250,{fill:'rgba(26,12,46,.99)',stroke:'#06d6a0',lw:2.5,r:18});
   txt('✨ '+h.t,240,266,'900 17px Quicksand,sans-serif','#ffd166');rWrap(h.b,240,296,370,18,'600 13px Quicksand,sans-serif','#fff','center',8);rBtn(130,424,220,44,'¡Entendido!','rf:helpok',{p:21,fs:15,col:'#06d6a0'});}
  refHits.sort((a,b)=>b.p-a.p).forEach(h=>hits.push(h));}

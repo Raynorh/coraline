@@ -84,7 +84,7 @@ function refUnitStats(id,v,lv){const m=REF_MOUSE[id],b=Object.assign({},m.b),ti=
  if(A==='aura'){b.buff=m.b.buff*(1+.2*ti);b.hp=Math.round(m.b.hp*vm*lm);}
  if(A==='cloud'){b.range=m.b.range+.5*ti;}
  if(A==='artillery'){b.splash=Math.round(m.b.splash*vm*lm);}
- b.cost=Math.round(m.b.cost*REF_TIER_COST[ti]);b.cd=Math.round(m.b.cd*REF_TIER_CD[ti]*10)/10;if(m.cost2)b.cost2={k:m.cost2.k,n:Math.ceil(m.cost2.n*REF_TIER_COST[ti])};
+ b.cost=Math.round(m.b.cost*REF_TIER_COST[ti]);b.cd=Math.max(2,Math.round(m.b.cd*REF_TIER_CD[ti]*REF_CD_MUL*10)/10);if(m.cost2)b.cost2={k:m.cost2.k,n:Math.ceil(m.cost2.n*REF_TIER_COST[ti])};
  return b;}
 
 // ---------- Enemigos ----------
@@ -101,13 +101,14 @@ const REF_ENEMY_UNLOCK=[['muneco',1],['sombra',2],['cono',3],['saltador',4],['ar
 const REF_ZONES=['Jardín del Otro Mundo','Bosque de Botones','Palacio Rosa','Cavernas de Hilo','Reino de la Otra Madre'];
 const REF_MAXLV=9999;   // la Defensa no tiene techo: los enemigos escalan por fórmula
 function refZone(L){return REF_ZONES[Math.floor((L-1)/5)%REF_ZONES.length];}
+const REF_CD_MUL=.45;   // recarga de cartas: casi a la mitad para poder cubrir las 8 filas a tiempo
 function refLevelDef(L){
  const waves=L<=2?3:L<=12?4:5,boss=L%5===0,counts=[];
- for(let w=1;w<=waves;w++)counts.push(Math.min(110,Math.round((2+1.1*L+2.6*w)*1.45)));
+ for(let w=1;w<=waves;w++)counts.push(Math.min(110,Math.round((2+1.1*L+2.6*w)*1.2)));
  const bossN=boss?1:0,types=REF_ENEMY_UNLOCK.filter(e=>L>=e[1]).map(e=>e[0]);
  return{L,zone:refZone(L),waves,boss,bossN,counts,types:types.concat(boss?[refBossFor(L).id]:[]),total:counts.reduce((a,b)=>a+b,0)+bossN,
-  start:150,prep:Math.max(26,42-Math.floor(L/2)),gap:16,hpMul:balEnemyMul(L)*1.25,spdMul:Math.min(1.5,1+.012*(L-1)),eliteP:L>30?Math.min(.45,(L-30)*.02):0};}
-function refLevelReward(L){const r={comida:3+Math.round(L*1.4)},alt=['semillas','madera','tela'][L%3];r[alt]=(r[alt]||0)+2+Math.floor(L/2);
+  start:Math.round(260+Math.min(140,7*L)),prep:Math.max(40,58-Math.floor(L/3)),gap:18,hpMul:balEnemyMul(L)*1.1,spdMul:Math.min(1.5,1+.012*(L-1)),eliteP:L>30?Math.min(.45,(L-30)*.02):0};}
+function refLevelReward(L){const r={comida:6+Math.round(L*2)},alt=['semillas','madera','tela'][L%3];r[alt]=(r[alt]||0)+4+Math.floor(L*.7);
  if(L%4===0)r.componentes=1+Math.floor(L/8);if(L%3===0)r.esencia=1+Math.floor(L/12);return r;}
 // Apuesta: recurso, cantidades por nivel de riesgo y multiplicador que se cobra al ganar todas las oleadas.
 const REF_STAKE_RES=['comida','semillas','madera','tela','componentes','esencia'];

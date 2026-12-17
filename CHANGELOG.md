@@ -1,5 +1,12 @@
 # Coraline v2.1.0 — Economía de crecimiento (Granja, Cuartel, Defensa y Árbol)
 
+## v2.5.0 — Defensa más justa, guía de elementos, 30 diseños en Bloques
+- Defensa: recarga de cartas ×0,45, tope de copias 8–16, más queso inicial y del cielo, primera oleada más tardía (da tiempo a cubrir las filas); enemigos −12% vida. Recompensas más generosas; costos de parcelas, granja y entrenamiento más suaves (tools/economy-sim.js y tools/defense-sim.js).
+- Guía paso a paso «¿Cómo funcionan los elementos?» (se abre sola la primera vez y con el botón ❓).
+- Bloques: 30 diseños (6 acabados), orden al azar, cambio cada 10.000 puntos o combo x3+, selector para elegir con cuál empezar; fichas más nítidas.
+- Gráficos nítidos en pantallas de alta densidad (render a 2×).
+- Snake Experto más lento (≈ Difícil). Burbujas: caparazón (nivel 6+), niebla (9+) y camaleón (12+).
+
 ## v2.4.0 — Etapa 4: modo Elemental en la Defensa
 - Dos modos en la Defensa: **Clásico** (igual que siempre; el clima es solo de adorno) y **Elemental** (runas, estados, reacciones y clima con efecto). El Elemental tiene sus propios niveles y paga +15%.
 - Runas 🔥💧❄️⚡: se fabrican con 🔮 esencia + un material (costo creciente, máximo 8). Se ponen a un tipo de ratón desde "Preparar defensa" (círculo 🔮 de su carta); cuesta +20% de queso colocarlo. Tiradores y artillería disparan el elemento, el cuerpo a cuerpo y las nubes lo aplican al golpear, los muros pulsan, las trampas y bombas lo activan, curanderos/auras/recolectores reciben un bono.

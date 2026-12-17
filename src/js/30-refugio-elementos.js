@@ -63,5 +63,26 @@ function drawDefRunes(){const n=refRuneTotal();
  rPanel(8,520,464,92,{});txt('CÓMO ATACAN CON ELEMENTO',240,538,'900 11px Quicksand,sans-serif','#ffd166');
  ['Tiradores y artillería: su disparo lleva el elemento.','Cuerpo a cuerpo y nubes: cada golpe lo aplica.','Muros: pulso al tocarlos · Trampas y bombas: al activarse.','Curanderos y auras: +30% / +20% · Recolectores: +12% queso.'].forEach((s,i)=>txt(s,240,556+i*14,'600 10.5px Quicksand,sans-serif','#e9ddf7'));
  txt('Reacciones: 💧+⚡ descarga · 💧+❄️ congelado · 💧+🔥 vapor · 🔥+❄️ se cancelan',240,630,'700 10.5px Quicksand,sans-serif','#ffe38f');
- rBtn(140,646,200,38,'← Volver','rf:rback',{fs:13,r:12});
+ rBtn(16,646,200,38,'← Volver','rf:rback',{fs:13,r:12});rBtn(264,646,200,38,'❓ ¿Cómo funcionan?','rf:eg',{fs:13,r:12,col:'#ffd166'});
  if(refToast){const a=Math.min(1,refToast.life/30);ctx.globalAlpha=a;rPanel(12,690,456,40,{fill:'rgba(12,5,22,.96)',stroke:refToast.col});rWrap(refToast.t,240,707,436,14,'700 11.5px Quicksand,sans-serif',refToast.col,'center',2);ctx.globalAlpha=1;}}
+
+// ---- Guía paso a paso ----
+let elGuide=null;
+const EL_GUIDE=[
+ ['1 · Consigue una runa','Entra en 🔮 Runas y toca «Crear» en el elemento que quieras (🔥 💧 ❄️ ⚡). Cuesta esencia ✨ + un material. Es una compra única: la runa queda en tu colección.','🔮'],
+ ['2 · Ponla a un ratón','En «Preparar defensa», cada carta tiene un circulito 🔮 abajo a la derecha. Tócalo y va pasando por tus runas libres. Una runa por TIPO de ratón (todos sus ejemplares la usan).','👆'],
+ ['3 · Juega y mira el efecto','Ese ratón ahora ataca con el elemento: un arquero con 🔥 lanza flechas incendiarias, uno con ❄️ ralentiza, con ⚡ salta entre enemigos. Cuesta +20% de queso.','🏹🔥'],
+ ['4 · Combina para reaccionar','Si un enemigo está 💧 mojado y lo golpea ⚡ recibe descarga; con ❄️ se congela; con 🔥 sale vapor. 🔥 y ❄️ se anulan entre sí. Mezcla elementos en distintas filas.','💧⚡'],
+ ['5 · Vigila el clima','Arriba en batalla ves el clima. Lluvia refuerza 💧 y ⚡, nieve refuerza ❄️, sol refuerza 🔥. Elige tus runas según el clima del nivel.','🌧️']];
+function drawElGuide(){const g=EL_GUIDE[elGuide];if(!g){elGuide=null;return;}
+ rHit(0,0,W,H,'rf:none',30);ctx.fillStyle='rgba(5,2,12,.86)';ctx.fillRect(0,0,W,H);
+ rPanel(24,170,432,380,{fill:'rgba(26,12,46,.99)',stroke:'#c8a2ff',lw:2.5,r:18});
+ txt('¿CÓMO FUNCIONAN LOS ELEMENTOS?',240,204,'900 13px Quicksand,sans-serif','#b79cd6');
+ txt(g[2],240,262,'48px sans-serif','#fff');
+ txt(g[0],240,312,'900 18px Quicksand,sans-serif','#ffd166');
+ rWrap(g[1],240,344,380,19,'600 13.5px Quicksand,sans-serif','#fff','center',7);
+ for(let i=0;i<EL_GUIDE.length;i++){ctx.fillStyle=i===elGuide?'#ffd166':'#4a3270';ctx.beginPath();ctx.arc(240+(i-2)*16,486,4,0,7);ctx.fill();}
+ const last=elGuide===EL_GUIDE.length-1;
+ if(elGuide>0)rBtn(40,502,110,38,'◀ Atrás','rf:egp',{p:31,fs:13});
+ rBtn(165,502,150,38,last?'¡Listo!':'Siguiente ▶','rf:egn',{p:31,fs:14,col:'#06d6a0'});
+ rBtn(330,502,110,38,'Cerrar','rf:egx',{p:31,fs:13});}

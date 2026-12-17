@@ -13,7 +13,7 @@ const DIFF={
  facil:{n:'Fácil',ammo:34,colors:4,rows:3,t:1300,garb:3,rise:0,sv:280,ramp:30},
  normal:{n:'Medio',ammo:30,colors:4,rows:4,t:900,garb:4,rise:0,sv:180,ramp:55},
  dificil:{n:'Difícil',ammo:25,colors:5,rows:5,t:650,garb:6,rise:18,sv:125,ramp:55},
- experto:{n:'Experto',ammo:22,colors:5,rows:5,t:560,garb:7,rise:22,sv:120,ramp:60}};
+ experto:{n:'Experto',ammo:22,colors:5,rows:5,t:560,garb:7,rise:22,sv:118,ramp:60}};
 const DIFF_KEYS=['facil','normal','dificil','experto'];
 function dIdx(){return Math.max(0,DIFF_KEYS.indexOf(diff));}
 // Migración de preferencias: conserva Experto si estaba seleccionado; no degrada a Difícil.
@@ -75,7 +75,7 @@ function newGame(){
  ammo=DIFF[diff].ammo;if(isLevels()){const L=levelDef(bubbleLevel);grid=buildLevelGrid(L);bMice=L.mice;ammo=L.ammo;bAmmo0=ammo;riseCnt=0;}
  score=0;rescued=0;stone=isLevels()?0:50;armed=false;proj=null;falling=[];parts=[];floats=[];jumpers=[];warned=false;ready100=false;combo=0;
  cur=pickColor();nxt=pickColor();clearTimeout(endTimer);endTimer=null;
- say('Coraline',isLevels()?'Nivel '+bubbleLevel+': rescata '+bMice+' ratoncitos'+(bubbleLevel>=3?'. ¡Cuidado con los botones de hierro, hielo y las bombas!':'.'):'Hola, soy Coraline Jones. Necesito tu ayuda para encontrar todos los ratoncitos del Señor Bobinsky.',5200);
+ say('Coraline',isLevels()?'Nivel '+bubbleLevel+': rescata '+bMice+' ratoncitos'+(bubbleLevel>=3?'. ¡Cuidado con los botones de hierro, hielo y las bombas!'+(bubbleLevel>=6?' Y desde aquí hay caparazones, niebla y camaleones.':'')+'':'.'):'Hola, soy Coraline Jones. Necesito tu ayuda para encontrar todos los ratoncitos del Señor Bobinsky.',5200);
 }
 function colorsPresent(){const seen=new Set();if(grid)grid.forEach(row=>row.forEach(b=>{if(b&&b.color>=0)seen.add(b.color);}));return seen;}
 function pickColor(){

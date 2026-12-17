@@ -3,6 +3,9 @@ function actNew(id){
  if(id==='open'){state='select';setMusic('intro');playDoorGreeting();return true;}
  if(id==='scores'){showScores();return true;}
  if(id==='mb'||id==='mt'||id==='mbl'||id==='ms'||id==='mk'||id==='mr'||id==='mr3'||id==='mf'){mode={mb:'bubble',mt:'tetris',mbl:'blocks',ms:'snake',mk:'kong',mr:'runner',mr3:'runner3d',mf:'fruit'}[id];saveSel();return true;}
+ if(id==='skinpick'){state='skinpick';return true;}
+ if(id==='skback'){state='select';return true;}
+ if(id==='sk:r'||/^sk:\d+$/.test(id)){try{localStorage.setItem('cor_bskin_start',id==='sk:r'?'r':id.slice(3));}catch(e){}state='select';return true;}
  if(id==='swap'){swapShot();return true;}
  if(id==='bstyle'||id==='bst-r'||id==='bst-s'){blocksStyle=(id==='bst-s'||(id==='bstyle'&&blocksStyle!=='square'))?'square':'rounded';savePrefs();return true;}
  if(id==='sub0'||id==='sub1'){const k=Number(id.slice(3));
@@ -41,7 +44,9 @@ function drawSelect(){drawSky();moonButton(446,24,14);drawFog(.15);drawFireflies
   :mode==='tetris'?[['Rescate',tetrisMode==='rescue'],['Clásico',tetrisMode==='classic']]
   :mode==='kong'||mode==='runner'||mode==='runner3d'||mode==='fruit'?[]
   :[['Niveles',bubbleMode==='levels'],['Sin fin',bubbleMode==='endless']];
- subs.forEach(([l,sel],i)=>{const x=40+i*210,y=392;ctx.fillStyle=sel?'#06705a':'#2a1346';rr(x,y,190,34,17);ctx.fill();ctx.strokeStyle=sel?'#06d6a0':'#9b5de5';ctx.lineWidth=2;ctx.stroke();txt(l,x+95,y+22,'700 14px Quicksand,sans-serif','#fff');hits.push({x,y,w:190,h:34,id:'sub'+i});});
+ if(mode==='blocks'){const st=(()=>{try{return localStorage.getItem('cor_bskin_start');}catch(e){return null;}})(),nm=(st===null||st==='r')?'🎲 Diseño: al azar':'🎨 '+B_SKINS[Number(st)||0];
+  [['Redondo',blocksStyle==='rounded',14,118,'sub0'],['Cuadrado',blocksStyle==='square',136,118,'sub1'],[nm,false,258,208,'skinpick']].forEach(([l,sel,x,w,id])=>{const y=392;ctx.fillStyle=sel?'#06705a':(id==='skinpick'?'#4a2a7a':'#2a1346');rr(x,y,w,34,17);ctx.fill();ctx.strokeStyle=sel?'#06d6a0':'#9b5de5';ctx.lineWidth=2;ctx.stroke();txt(l,x+w/2,y+22,'700 13px Quicksand,sans-serif','#fff');hits.push({x,y,w,h:34,id});});}
+ else subs.forEach(([l,sel],i)=>{const x=40+i*210,y=392;ctx.fillStyle=sel?'#06705a':'#2a1346';rr(x,y,190,34,17);ctx.fill();ctx.strokeStyle=sel?'#06d6a0':'#9b5de5';ctx.lineWidth=2;ctx.stroke();txt(l,x+95,y+22,'700 14px Quicksand,sans-serif','#fff');hits.push({x,y,w:190,h:34,id:'sub'+i});});
  // panel del juego elegido: qué recurso da y a quién mejora
  const rs=REF_MG[mode],rd=REF_RES_DEF[rs],fed=refMiceFedBy(rs).map(m=>m.n).join(', ');
  ctx.fillStyle='rgba(16,7,30,.94)';rr(12,436,456,112,14);ctx.fill();ctx.strokeStyle='#06d6a0';ctx.lineWidth=1.8;rr(12,436,456,112,14);ctx.stroke();
@@ -55,3 +60,17 @@ function y1(v){return v;}
 function drawBtnS(x,y,ci,mouse,rad,alpha){ctx.save();ctx.translate(x,y);ctx.scale(rad/R,rad/R);drawButton(0,0,ci,mouse,alpha);ctx.restore();}
 
 
+
+// ---- Elegir con qué diseño de ficha empiezan los Bloques ----
+function drawSkinPick(){ctx.fillStyle='#120a22';ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(155,93,229,.12)';ctx.fillRect(0,0,W,H);
+ txt('🎨 Diseño de fichas · Bloques',240,48,'900 18px Quicksand,sans-serif','#ffd166');
+ txt('Elige con cuál empezar. Después cambian solos (cada 10.000 pts o combo x3).',240,70,'600 10.5px Quicksand,sans-serif','#cdb6ea');
+ let cur=null;try{cur=localStorage.getItem('cor_bskin_start');}catch(e){}
+ const rnd=(cur===null||cur==='r');
+ B_SK.forEach((sk,i)=>{const col=i%6,row=Math.floor(i/6),x=10+col*76,y=84+row*86,sel=!rnd&&Number(cur)===i;
+  ctx.fillStyle=sel?'#06705a':'#241140';rr(x,y,70,78,12);ctx.fill();ctx.strokeStyle=sel?'#06d6a0':'#5a3b86';ctx.lineWidth=sel?3:1.5;ctx.stroke();
+  if(i===0){const sq=blocksStyle==='square';ctx.fillStyle=COLORS[0].b;rr(x+17,y+10,36,36,sq?3:12);ctx.fill();ctx.strokeStyle='rgba(20,10,30,.8)';ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle='rgba(255,255,255,.4)';ctx.beginPath();ctx.ellipse(x+28,y+20,8,4,-.5,0,TAU);ctx.fill();}
+  else bSkinCell(x+35,y+28,i%7,36,i);
+  txtS(sk[0],x+35,y+68,'700 10px Quicksand,sans-serif','#fff');hits.push({x,y,w:70,h:78,id:'sk:'+i});});
+ const y2=84+5*86+6;ctx.fillStyle=rnd?'#06705a':'#2a1346';rr(60,y2,360,42,21);ctx.fill();ctx.strokeStyle=rnd?'#06d6a0':'#9b5de5';ctx.lineWidth=2.5;ctx.stroke();txt('🎲 Al azar (recomendado)',240,y2+27,'800 15px Quicksand,sans-serif','#fff');hits.push({x:60,y:y2,w:360,h:42,id:'sk:r'});
+ menuBtn('Volver',y2+66,'skback');}

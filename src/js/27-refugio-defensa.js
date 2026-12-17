@@ -14,7 +14,7 @@ function defPrepare(){const owned=REF_MICE.filter(m=>refOwnedTotal(m.id)>0).map(
  def.deck=(ref.deck||[]).filter(id=>owned.includes(id)).slice(0,refDeckSlots());
  if(!def.deck.length)def.deck=owned.slice(0,refDeckSlots());def.focus=def.deck[0]||owned[0];def.stage='prep';}
 function defAction(id){
- if(id==='rf:mode:clasico'||id==='rf:mode:elemental'){def.mode=id.slice(8);def.lv=Math.max(1,defProg().cleared+1);refSave();return;}
+ if(id==='rf:mode:clasico'||id==='rf:mode:elemental'){def.mode=id.slice(8);if(def.mode==='elemental'){let seen=0;try{seen=localStorage.getItem('cor_elguide');}catch(e){}if(!seen)elGuide=0;}def.lv=Math.max(1,defProg().cleared+1);refSave();return;}
  if(id==='rf:druneS'){def.stage='runes';return;}
  if(id==='rf:rback'){def.stage='select';return;}
  if(id.startsWith('rf:rcraft:')){refRuneCraft(id.slice(10));return;}
@@ -77,7 +77,7 @@ function btSelectCard(i){if(!bt||bt.phase==='win'||bt.phase==='lose')return;bt.s
 function btHasCol(r){return bt.units.some(u=>u.arch==='collector'&&(u.st.tok||'queso')==='queso'&&u.row===r);}
 function btCollect(pid){if(!bt)return;const i=bt.pellets.findIndex(p=>p.id===pid);if(i<0)return;const p=bt.pellets[i];if(!p.own&&!btHasCol(p.row)){btNote('🔒 Ese queso cayó en una fila sin Recolector: solo se recoge en filas que tengan uno.');return;}bt.pellets.splice(i,1);const tk=p.tok||'queso';if(tk==='queso')bt.cheese+=p.val;else bt.tok[tk]=(bt.tok[tk]||0)+p.val;fxFly(p.x,p.y,60,70,REF_TOK[tk].ico,0);fxText(p.x,p.y-10,'+'+p.val,REF_TOK[tk].col);}
 // Cada copia del Cuartel da 3 puestos de SU versión (Real > Élite > Normal). Se usan primero las mejores.
-function btCardCap(id){let n=0;REF_VARS.forEach(v=>n+=3*refOwned(id,v));return Math.min(14,Math.max(3,n));}
+function btCardCap(id){let n=0;REF_VARS.forEach(v=>n+=3*refOwned(id,v));return Math.min(16,Math.max(8,Math.round(n*5/3)));}
 function btPickVar(card){const used={};bt.units.forEach(u=>{if(u.id===card.id)used[u.v0]=(used[u.v0]||0)+1;});
  let pick='normal';for(let i=REF_VARS.length-1;i>=0;i--){const v=REF_VARS[i],sup=3*refOwned(card.id,v);if(sup>0&&(used[v]||0)<sup){pick=v;break;}}
  if(pick!==card.v){card.v=pick;card.st=refUnitStats(card.id,pick,refTrainLv(card.id));card.cdMax=card.st.cd;}}
@@ -130,7 +130,7 @@ function btUpdate(dt){const b=bt;if(!b||b.paused||b.phase==='win'||b.phase==='lo
  // peligros del clima
  if(b.el&&b.phase==='run'&&(b.wx==='tormenta'||b.wx==='granizo')){b.wxH=(b.wxH||0)-dt;if(b.wxH<=0){const st_=b.wx==='tormenta';b.wxH=st_?5.5:3.2;const ev=b.enemies.filter(e=>!e.shared&&e.hp>0&&e.x<BG.cols);if(ev.length){const e=ev[Math.floor(Math.random()*ev.length)];dmgEnemy(e,st_?60+b.L*6:18+b.L*2,true);fxSpark(bgx(0)+(e.x+.35)*BG.cw,bgy(e.row)+BG.ch/2,10,['#fff','#bfe0ff'],3);}if(!st_&&b.units.length){const u=b.units[Math.floor(Math.random()*b.units.length)];if(u.arch!=='trap'){u.hp-=6+b.L*.5;u.hit=.25;}}if(st_)b.sh=Math.max(b.sh,5);}}
  // queso del cielo
- if(b.phase!=='win'&&(b.skyT-=dt)<=0){b.skyT=9+Math.random()*4;const rows=Array.from({length:BG.rows},(_,i)=>i),crow=rows.filter(r=>btHasCol(r)),rr_=(crow.length&&Math.random()<.65)?crow[Math.floor(Math.random()*crow.length)]:Math.floor(Math.random()*BG.rows);b.pellets.push({id:++b.pid,x:bgx(Math.floor(Math.random()*BG.cols))+BG.cw/2,y:BG.y-10,ty:bgy(rr_)+BG.ch/2+10,val:25,age:0,sky:true,row:rr_,tok:'queso'});}
+ if(b.phase!=='win'&&(b.skyT-=dt)<=0){b.skyT=6.5+Math.random()*3;const rows=Array.from({length:BG.rows},(_,i)=>i),crow=rows.filter(r=>btHasCol(r)),rr_=(crow.length&&Math.random()<.65)?crow[Math.floor(Math.random()*crow.length)]:Math.floor(Math.random()*BG.rows);b.pellets.push({id:++b.pid,x:bgx(Math.floor(Math.random()*BG.cols))+BG.cw/2,y:BG.y-10,ty:bgy(rr_)+BG.ch/2+10,val:25,age:0,sky:true,row:rr_,tok:'queso'});}
  b.cards.forEach(c=>{if(c.cd>0)c.cd=Math.max(0,c.cd-dt);});
  // auras (Bardo, Capitán)
  b.units.forEach(u=>{u.buf=0;});b.units.forEach(u=>{if(u.arch==='aura')b.units.forEach(o=>{if(o!==u&&Math.abs(o.col-u.col)<=u.st.radius&&Math.abs(o.row-u.row)<=u.st.radius)o.buf=Math.max(o.buf,u.st.buff*(u.elem?ELT.aura:1));});});
@@ -241,7 +241,7 @@ function drawDefSelect(){const L=def.lv,D=refLevelDef(L),locked=L>defProg().clea
  {const el=def.mode==='elemental';rPanel(8,526,464,86,{});
   rBtn(16,534,224,36,'🛡 Clásico','rf:mode:clasico',{fs:13,sel:!el});rBtn(248,534,216,36,'🔮 Elemental','rf:mode:elemental',{fs:13,sel:el,col:'#c8a2ff'});
   rWrap(el?'Runas de elemento, estados y reacciones (💧+⚡…) y clima con efecto real. Tiene su propio avance de niveles y paga +15%.':'La defensa de siempre. El clima es solo de adorno. Aguanta todas las oleadas y defiende tus haciendas.',240,590,440,13,'600 10.5px Quicksand,sans-serif','#e9ddf7','center',3);
-  if(el)rBtn(140,660,200,34,'🔮 Runas ('+refRuneTotal()+')','rf:druneS',{fs:12,r:12,col:'#c8a2ff'});}
+  if(el){rBtn(16,660,224,34,'🔮 Runas ('+refRuneTotal()+')','rf:druneS',{fs:12,r:12,col:'#c8a2ff'});rBtn(248,660,216,34,'❓ ¿Cómo funcionan?','rf:eg',{fs:12,r:12,col:'#ffd166'});}}
  txt('Tienes '+REF_MICE.filter(m=>refOwnedTotal(m.id)>0).length+' de '+REF_MICE.length+' tipos de ratón ('+REF_MICE.reduce((n,m)=>n+refOwnedTotal(m.id),0)+' en total)',240,640,'700 10.5px Quicksand,sans-serif','#b79cd6');}
 
 function drawDefPrep(){const L=def.lv,D=refLevelDef(L),owned=REF_MICE.filter(m=>refOwnedTotal(m.id)>0),slots=refDeckSlots();

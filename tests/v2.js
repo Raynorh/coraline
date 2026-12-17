@@ -128,7 +128,7 @@ const srv=http.createServer((q,r)=>{let p=path.join(dir,q.url.split('?')[0]);if(
   return{acc0,cost,spent:spentPts()-before,st:state,filled:bgrid.flat().filter(v=>v>=0).length,pcs:bpieces.length};});
  ok('Revivir: cuesta el 5% de los puntos acumulados, limpia filas y devuelve la partida'+JSON.stringify(rv),rv.acc0>=2000&&rv.cost===Math.ceil(rv.acc0*.05)&&rv.spent===rv.cost&&rv.st==='play'&&rv.pcs>0);
  const sk=await E(()=>({n:B_SKINS.length,ok:B_SKINS.every((_,i)=>typeof bSkinPath==='function')}));
- ok('Bloques: 15 diseños de ficha',sk.n===15&&sk.ok);
+ ok('Bloques: 30 diseños de ficha',sk.n===30&&sk.ok);
  const wx=await E(()=>{const a=wxPlan(7,5).join(),b2=wxPlan(7,5).join();return{same:a===b2,all:WX_LIST.every(k=>WX[k]&&WX[k].desc),aff:['arquero','mago','burbujero','segador'].map(refAff),mul:wxMulFor('lluvia','burbujero')>1};});
  ok('Clima: plan determinista, 7 climas, afinidades por ratón'+JSON.stringify(wx.aff),wx.same&&wx.all&&wx.mul);
  const wb=await E(()=>{ref=refDefault();defOpen();def.lv=8;defPrepare();defStart();bt.phase='run';let err=null;try{['sol','lluvia','tormenta','nieve','hojas','granizo','niebla'].forEach(k=>{bt.wx=k;bt.cheese=999;btSpawn({type:'muneco',row:1,wave:0});btUpdate(.2);bt.wxH=0;btUpdate(.1);});drawBattle();}catch(e){err=e.message;}return{err,wx:!!bt.wx,plan:bt.wxp.length};});
@@ -174,6 +174,12 @@ const srv=http.createServer((q,r)=>{let p=path.join(dir,q.url.split('?')[0]);if(
  ok('Elemental: batalla completa con 3 elementos, guardado y pantallas de runas/prep/select sin errores'+JSON.stringify(el4),el4.saved&&!el4.err&&el4.same);
  const el5=await E(()=>{ref=refDefault();def.mode='clasico';defOpen();def.lv=4;defPrepare();def.deck=['arquero'];ref.runeOn={arquero:'fuego'};ref.runes={fuego:1,agua:0,hielo:0,rayo:0};defStart();const b=bt;b.phase='run';b.cheese=999;b.sel=0;btCell(3,1);return{el:b.el,elem:b.units[0].elem,cost:b.cards[0].st.cost,base:refUnitStats('arquero','normal',refTrainLv('arquero')).cost};});
  ok('Clásico: no usa runas ni cambia costos'+JSON.stringify(el5),el5.el===false&&!el5.elem&&el5.cost===el5.base);
+ const t1=await E(()=>{window.__noRsm=true;const o={};try{ref=refDefault();def.mode='clasico';defOpen();state='refugio';refTab='defense';def.stage='select';defAction('rf:mode:elemental');o.guideAuto=elGuide;elGuide=0;for(let i=0;i<5;i++){frame(performance.now());elGuide=i;frame(performance.now());}refAction('rf:egn');refAction('rf:egp');o.g=elGuide;refAction('rf:egx');o.closed=elGuide;def.stage='runes';frame(performance.now());}catch(e){o.err=e.message;}
+  o.skins=B_SKINS.length;try{ctx.save();for(let k=0;k<B_SKINS.length;k++){bSkinCell(10,10,'#e63946',30,k);}ctx.restore();}catch(e){o.skErr=e.message;}
+  o.cd=REF_CD_MUL;o.cap=btCardCap(5);o.sn=[snIv?1:0];return o;});
+ ok('Guía de elementos, 30 diseños y ajustes TD sin errores'+JSON.stringify(t1),!t1.err&&!t1.skErr&&t1.skins>=30&&t1.closed===null&&t1.cap>=8&&t1.cd<=.5);
+ const t2=await E(()=>{const o={};try{mode='bubble';bubbleMode='levels';bubbleLevel=15;diff='normal';state='menu';startPlay();state='play';const k={};grid.flat().forEach(b=>{if(b&&b.kind)k[b.kind]=1;});o.k=Object.keys(k).join();for(let i=0;i<8;i++){shoot();for(let j=0;j<80;j++)update();frame(performance.now());}}catch(e){o.err=e.message;}return o;});
+ ok('Burbujas nivel 15: caparazón/niebla/camaleón sin errores'+JSON.stringify(t2),!t2.err&&/shell/.test(t2.k)&&/fog/.test(t2.k)&&/cham/.test(t2.k));
  ok('Sin errores de página/consola',errs.length===0);
  if(errs.length)console.log(errs.join('\n'));
  res.forEach(r=>console.log(r[0],r[1]));await b.close();srv.close();process.exit(res.some(r=>r[0]==='FAIL')||errs.length?1:0);

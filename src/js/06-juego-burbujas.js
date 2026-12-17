@@ -35,7 +35,9 @@ function snap(){if(proj&&proj.bomb){const bx=proj.x,by=proj.y;proj=null;bombBlas
 function flood(r,c){const col=grid[r][c].color,seen=new Set([r*100+c]),q=[[r,c]],out=[];
  while(q.length){const [a,b]=q.pop();out.push([a,b]);neigh(a,b).forEach(([x,y])=>{const k=x*100+y;
   if(!seen.has(k)&&matchable(grid[x][y])&&grid[x][y].color===col){seen.add(k);q.push([x,y]);}});}return out;}
-function popCell(r,c,i,force){const b=grid[r][c];if(!b)return;if(b.kind==='iron'&&!force)return;if(b.kind==='ice'&&!force)return;const p=cellPos(r,c),col=COLORS[b.color]||COLORS[0];grid[r][c]=null;crackIce(r,c);
+function popCell(r,c,i,force){const b=grid[r][c];if(!b)return;if(b.kind==='iron'&&!force)return;if(b.kind==='ice'&&!force)return;const p=cellPos(r,c),col=COLORS[b.color]||COLORS[0];
+ if(b.kind==='shell'&&!force){b.kind=undefined;for(let k=0;k<7;k++)parts.push({x:p.x,y:p.y,vx:rnd(-3,3),vy:rnd(-3,2),life:rnd(18,30),c:'#c9a06b',s:rnd(2,3.5)});floats.push({x:p.x,y:p.y,txt:'¡Se rompe el caparazón!',life:46,c:'#e9c58f'});score+=30;crackIce(r,c);return;}
+ grid[r][c]=null;crackIce(r,c);
  for(let k=0;k<9;k++)parts.push({x:p.x,y:p.y,vx:rnd(-3.5,3.5),vy:rnd(-4.5,1.5),life:rnd(25,45),c:col.f,s:rnd(2,4.5)});
  score+=50;floats.push({x:p.x,y:p.y,txt:'+50',life:40,c:'#fff'});
  if(b.mouse)rescue(p.x,p.y);
@@ -52,6 +54,7 @@ function dropOrphans(){const seen=new Set(),q=[];for(let c=0;c<COLS;c++)if(grid[
  if(n)SFX.fall();}
 function afterShot(){
  syncLauncher();
+ bShotN=(typeof bShotN==='number'?bShotN:0)+1;if(bShotN%2===0){let ch=false;for(let r=0;r<=ROWS;r++)for(let c=0;c<COLS;c++){const b=grid[r][c];if(b&&b.kind==='cham'&&b.color>=0){b.color=(b.color+1)%Math.max(2,bNcol);ch=true;}}if(ch)SFX.bounce();}
  if(stone>=100&&!ready100){ready100=true;SFX.ready();say('Gato Negro','La Piedra Mágica está lista… pulsa 🔺 o Espacio y toca una casilla vacía.',3000);}
  updateStoneBtn();
  if(ammo===5&&!warned){warned=true;playVoice('peligro');say('Gato Negro','Cuidado, Coraline. Te quedan pocos botones y la Mamá de Botones está mirando.',4600);}

@@ -6,11 +6,12 @@ function update(){tick++;rsmTick();if(state==='mousehub')refUpdate();if(state===
   falling.forEach(f=>{f.vy+=.55;f.y+=f.vy;f.x+=f.vx;});falling=falling.filter(f=>f.y<H+40);
   floats.forEach(f=>{f.y-=.8;f.life--;});floats=floats.filter(f=>f.life>0);
   jumpers.forEach(j=>{j.t+=1/55;const t=Math.min(1,j.t),e=t*t*(3-2*t);j.x=j.sx+(60-j.sx)*e;j.y=j.sy+(28-j.sy)*e-Math.sin(t*Math.PI)*60;});jumpers=jumpers.filter(j=>j.t<1);}}
-function frame(){try{update();hits.length=0;ctx.clearRect(0,0,W,H);
+function frame(){try{update();hits.length=0;ctx.setTransform(RS,0,0,RS,0,0);ctx.imageSmoothingQuality='high';ctx.clearRect(0,0,W,H);
  if(state==='splash'||state==='menu'){drawMenu();
  if(state==='splash'){hits.length=0;ctx.fillStyle='rgba(7,5,14,.72)';ctx.fillRect(0,0,W,H);ctx.globalAlpha=.6+.4*Math.sin(tick*.06);txt('Toca para entrar al Otro Mundo',240,400,'700 20px "Cinzel Decorative",Georgia,serif','#ffd166');ctx.globalAlpha=1;txt('🔊 con sonido',240,432,'500 14px Quicksand,sans-serif','#b79cd6');}}
  else if(state==='select')drawSelect();else if(state==='mousehub')drawRefugio();
  else if(state==='map')drawLevelMap();
+ else if(state==='skinpick')drawSkinPick();
  else if(state==='rsmask'){drawMenu();hits.length=0;drawRsmAsk();}
  else{(mode==='kong'?drawKong:mode==='runner'?drawRunner:mode==='runner3d'?drawPepsi:mode==='tetris'?drawTetris:mode==='blocks'?drawBlocks:mode==='snake'?drawSnake:mode==='fruit'?drawFruta:drawPlay)();
   if(state==='play'||state==='pause'||state==='lose')wxSceneDraw();
